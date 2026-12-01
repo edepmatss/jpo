@@ -31,7 +31,7 @@ Le schéma (**19 tables** + les **5 centres d'intérêt** pré-remplis) est vers
    - **Windows** : démarrer le service PostgreSQL via l'installeur officiel / pgAdmin
 2. Créer la base vide une seule fois :
    ```bash
-   createdb sae501_jpo
+   createdb sae_jpo
    ```
 3. Copier `application-local.properties.example` → `application-local.properties` et renseigner vos identifiants locaux (`soum` / mot de passe vide sous Homebrew macOS, ou `postgres` / votre mot de passe sous Windows).
 
