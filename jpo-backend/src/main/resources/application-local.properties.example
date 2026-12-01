@@ -1,0 +1,4 @@
+# Copier ce fichier en "application-local.properties" (ignoré par Git)
+# puis mettre ses identifiants PostgreSQL locaux.
+spring.datasource.username=postgres
+spring.datasource.password=postgres

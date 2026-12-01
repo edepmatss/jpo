@@ -1,0 +1,23 @@
+# OS & Editors
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+
+# Secrets & local configs
+.env
+.env.local
+.env.*.local
+jpo-backend/src/main/resources/application-local.properties
+
+# Backend (Maven / Spring Boot)
+jpo-backend/target/
+jpo-backend/build/
+
+# Frontend (Node / Vite)
+jpo-frontend/node_modules/
+jpo-frontend/dist/
+jpo-frontend/dist-ssr/
+*.local
+npm-debug.log*
