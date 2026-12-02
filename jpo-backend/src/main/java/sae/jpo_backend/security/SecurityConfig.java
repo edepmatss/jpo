@@ -60,8 +60,9 @@ public class SecurityConfig {
                         })
                 )
                 .authorizeHttpRequests(auth -> auth
-                        // Endpoints d'authentification publics
+                        // Endpoints d'authentification publics + /error (pour afficher les vraies erreurs 400/404)
                         .requestMatchers(
+                                "/error",
                                 "/api/auth/register",
                                 "/api/auth/verify-email",
                                 "/api/auth/login",
