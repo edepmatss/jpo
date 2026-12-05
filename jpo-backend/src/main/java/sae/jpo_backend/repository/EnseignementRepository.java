@@ -12,4 +12,5 @@ public interface EnseignementRepository extends JpaRepository<Enseignement, Long
     List<Enseignement> findByParcoursIdParcoursAndPublieTrueOrderByOrdreAsc(Long idParcours);
     List<Enseignement> findByTypeAndPublieTrueOrderByOrdreAsc(TypeEnseignement type);
     List<Enseignement> findByPublieTrueOrderByOrdreAsc();
+    List<Enseignement> findAllByOrderByOrdreAsc();
 }
