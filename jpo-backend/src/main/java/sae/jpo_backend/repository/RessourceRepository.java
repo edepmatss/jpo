@@ -12,4 +12,5 @@ public interface RessourceRepository extends JpaRepository<Ressource, Long> {
     List<Ressource> findByPublieTrueOrderByDateAjoutDesc();
     List<Ressource> findByFormationIdFormationAndPublieTrueOrderByDateAjoutDesc(Long idFormation);
     List<Ressource> findByTypeAndPublieTrue(TypeRessource type);
+    List<Ressource> findAllByOrderByDateAjoutDesc();
 }
