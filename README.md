@@ -31,7 +31,6 @@ Application web dédiée à l'organisation et à la participation à la **Journ�
 sae-jpo/
 ├── README.md              # Présentation du projet (cette page)
 ├── CONTRIBUTING.md        # Guide complet : installation, PostgreSQL, React/Vite, branches Git
-├── LICENSE                # Licence MIT
 ├── jpo-backend/           # API REST Spring Boot + JPA + migrations Flyway
 └── jpo-frontend/          # Application SPA React + Vite + TypeScript + Tailwind + SCSS
 ```
