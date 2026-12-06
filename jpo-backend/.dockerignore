@@ -1,0 +1,6 @@
+target/
+.git/
+.gitignore
+*.log
+.DS_Store
+src/main/resources/application-local.properties
