@@ -1,5 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/inter-tight';
 import './styles/tailwind.css';
 import './styles/main.scss';
 import App from './App';
