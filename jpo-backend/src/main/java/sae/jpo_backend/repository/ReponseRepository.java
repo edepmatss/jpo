@@ -13,6 +13,8 @@ public interface ReponseRepository extends JpaRepository<Reponse, Long> {
     List<Reponse> findBySoumissionIdSoumission(Long idSoumission);
     List<Reponse> findByQuestionIdQuestion(Long idQuestion);
 
+    List<Reponse> findByFormulaireIdFormulaire(Long idFormulaire);
+
     // Stats formulaire : moyenne des notes + répartition par choix
     @Query("SELECT AVG(r.valeurNumerique) FROM Reponse r WHERE r.question.idQuestion = :idQuestion AND r.valeurNumerique IS NOT NULL")
     Double avgNoteByQuestion(@Param("idQuestion") Long idQuestion);
