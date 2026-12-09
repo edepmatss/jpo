@@ -1,10 +1,28 @@
-// Styles SCSS globaux (variables, mixins et styles complémentaires à Tailwind)
-$primary-color: #1e3a8a;
-$accent-color: #2563eb;
+// Styles SCSS globaux (complémentaires à Tailwind)
+// Les couleurs et polices sont définies dans tailwind.css (@theme).
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: #f8fafc;
-  color: #0f172a;
+  font-family: var(--font-sans);
+  background-color: #fff;
+  color: var(--color-uge-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-uge-indigo);
+  color: #fff;
+}
+
+// Lenis (défilement doux)
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }

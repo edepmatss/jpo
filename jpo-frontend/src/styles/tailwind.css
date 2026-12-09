@@ -1,1 +1,23 @@
 @import "tailwindcss";
+
+/* ============================================================================
+   Design tokens — palette Université Gustave Eiffel (relevée sur
+   univ-gustave-eiffel.fr : --color-primary / --color-secondary), polices
+   choisies par l'équipe.
+   ============================================================================ */
+@theme {
+  --color-uge-indigo: #2f2a86;
+  --color-uge-indigo-dark: #211d5d;
+  --color-uge-indigo-soft: #e9e8f6;
+  --color-uge-mist: #f5f4fb;
+  --color-uge-highlight: #d3cdf6; /* surlignage des mots-clés (teinte claire de l'indigo) */
+  --color-uge-red: #d2213c;
+  --color-uge-red-dark: #b2041f;
+  --color-uge-navy: #0f273b;
+  --color-uge-ink: #14122e;
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
