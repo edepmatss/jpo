@@ -1,4 +1,3 @@
-AdminCommentaireController.java (nouveau)
 package sae.jpo_backend.controller;
 
 import org.springframework.http.ResponseEntity;
