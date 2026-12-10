@@ -6,10 +6,13 @@ import sae.jpo_backend.entity.Choix;
 import sae.jpo_backend.entity.Formulaire;
 import sae.jpo_backend.entity.Question;
 import sae.jpo_backend.entity.Soumission;
+import sae.jpo_backend.entity.Reponse;
 import sae.jpo_backend.repository.ChoixRepository;
 import sae.jpo_backend.repository.FormulaireRepository;
 import sae.jpo_backend.repository.QuestionRepository;
 import sae.jpo_backend.repository.SoumissionRepository;
+import sae.jpo_backend.repository.ReponseRepository;
+import java.util.Date;
 
 import java.util.List;
 
@@ -39,8 +42,9 @@ public class FormulaireService {
         Formulaire form = new Formulaire();
         form.setTitre(titre);
         form.setActif(isactif);
-        form.setJpoId(jpoIdJpo);
+        form.setJpo(jpoIdJpo);
         //définir la date d'aujourd'hui
+        java.util.Date today = new java.util.Date();
         form.setDateOuverture(today);
         return formulaireRepository.save(formulaire);
     }
@@ -63,7 +67,7 @@ public class FormulaireService {
     public Choix saveChoix(String libelle, Long ordre, Long questionId) {
         //creation du choix
         Choix choix = new Choix();
-        choix.setIntitule(libelle);
+        choix.setLibelle(libelle);
         choix.setOrdre(ordre);
         //recupération et ajout de la question correspondante
         choix.setQuestion(questionRepository.findById(questionId).orElse(null));
@@ -162,7 +166,7 @@ public class FormulaireService {
     }
 
     //modifier une question
-    public Question updateQuestion(Long idQuestion, String intitule, String type, Long ordre, Boolean isobligatoire) {
+    public Question updateQuestion(Long idQuestion, String intitule, String type, Integer ordre, Boolean isobligatoire) {
         Question question = questionRepository.findById(idQuestion).orElse(null);
         if (question != null) {
             question.setIntitule(intitule);
@@ -175,10 +179,10 @@ public class FormulaireService {
     }
 
     //modifier un choix
-    public Choix updateChoix(Long idChoix, String libelle, Long ordre) {
+    public Choix updateChoix(Long idChoix, String libelle, Integer ordre) {
         Choix choix = choixRepository.findById(idChoix).orElse(null);
         if (choix != null) {
-            choix.setIntitule(libelle);
+            choix.setLibelle(libelle);
             choix.setOrdre(ordre);
             return choixRepository.save(choix);
         }

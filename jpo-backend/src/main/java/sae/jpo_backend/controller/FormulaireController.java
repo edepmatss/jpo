@@ -6,12 +6,12 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import sae.jpo_backend.dto.auth.UserProfileResponse;
 import sae.jpo_backend.dto.formulaire.FormulaireRequest;
-import sae.jpo_backend.dto.formulaire.FormulaireResponse;
 import sae.jpo_backend.entity.Reponse;
 import sae.jpo_backend.entity.Soumission;
 import sae.jpo_backend.service.FormulaireService;
 
 import java.util.Map;
+import java.util.Date;
 
 @RestController
 @RequestMapping("/api/formulaire")
@@ -27,14 +27,15 @@ public class FormulaireController {
     public ResponseEntity<Soumission> submitFormulaire(@RequestBody FormulaireRequest formulaireRequest, @AuthenticationPrincipal UserProfileResponse userProfile) {
         Long formulaireId = formulaireRequest.getFormulaireId();
         Long utilisateurId = userProfile.getIdUtilisateur();
-        Soumission soumission = formulaireService.saveSoumission(formulaireId, utilisateurId);
+        java.util.Date date = formulaireRequest.getDate();
+        Soumission soumission = formulaireService.saveSoumission(date, formulaireId, utilisateurId);
 
         // Parcourir les réponses et les enregistrer
-        for (Map.Entry<String, Object> entry : formulaireRequest.getReponses().entrySet()) {
+        for (Map.Entry<String, ReponseRequest> entry : formulaireRequest.getReponses().entrySet()) {
             if (!entry.getKey().equals("formulaireId")) {
                 Long questionId = Long.valueOf(entry.getKey());
-                String reponseValue = entry.getValue().toString();
-                formulaireService.saveReponse(reponseValue, questionId, soumission.getIdSoumission());
+                ReponseRequest reponseRequest = entry.getValue();
+                formulaireService.saveReponse(reponseRequest.getValeurTexte(), reponseRequest.getValeurNumerique(), questionId, soumission.getIdSoumission(), reponseRequest.getChoixId());
             }
         }
 
