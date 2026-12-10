@@ -1,0 +1,21 @@
+# JPO MMI — IUT de Meaux
+
+> Site de la journée portes ouvertes du BUT MMI (Métiers du Multimédia et de l'Internet) de l'IUT de Meaux, Université Gustave Eiffel. La journée a lieu le samedi 30 janvier 2027, de 9h à 17h.
+
+Le BUT MMI est une formation en trois ans : développement web, design graphique et audiovisuel, 3D et réalité virtuelle, gestion de projet et entrepreneuriat. Le site sert à préparer la visite : programme, inscription aux ateliers, visite virtuelle 3D, infos pratiques et avis des visiteurs.
+
+## Pages
+
+- [Accueil](https://jpo-mmi-meaux.onrender.com/) : présentation de la JPO et de la formation
+- [La formation MMI](https://jpo-mmi-meaux.onrender.com/formation) : département et formation
+- [Programme](https://jpo-mmi-meaux.onrender.com/programme) : conférences et ateliers de la journée
+- [Visite virtuelle](https://jpo-mmi-meaux.onrender.com/visite-virtuelle) : maquette 3D des locaux
+- [Infos pratiques](https://jpo-mmi-meaux.onrender.com/infos) : accès, horaires
+- [Inscription](https://jpo-mmi-meaux.onrender.com/inscription) : inscription à la JPO et aux ateliers
+- [Avis](https://jpo-mmi-meaux.onrender.com/avis) : QCM et avis des visiteurs
+
+## Infos clés
+
+- Date : samedi 30 janvier 2027, 9h – 17h
+- Lieu : IUT de Meaux
+- Entrée : libre, sur inscription

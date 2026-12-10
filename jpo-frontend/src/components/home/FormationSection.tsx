@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { m as motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Reveal } from "../motion/Reveal";
 import { SplitTitle } from "../motion/SplitTitle";
 import { Visual } from "./Visual";

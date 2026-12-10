@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /espace
+Disallow: /jpo/admin
+
+Sitemap: https://jpo-mmi-meaux.onrender.com/sitemap.xml

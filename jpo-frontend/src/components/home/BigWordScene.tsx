@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { m as motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 
 const MOT = "Créez.";
 const FIN = ["Trois", "ans,", "mille", "projets."];
