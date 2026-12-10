@@ -84,6 +84,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/stats/visite").permitAll()
                         // Réservations de créneaux réservées strictement aux PARTICIPANTS
                         .requestMatchers("/api/reservations/**").hasRole("PARTICIPANT")
+                          // Soumission du formulaire réservée strictement aux PARTICIPANTS
+                        .requestMatchers(HttpMethod.POST, "/api/formulaires/*/soumissions").hasRole("PARTICIPANT")
                         // Espace Admin strictement réservé au rôle ADMIN
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // Tout le reste nécessite d'être connecté (PARTICIPANT ou ADMIN)
