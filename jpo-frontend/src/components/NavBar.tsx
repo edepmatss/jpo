@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { m as motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { ArrowRight, Menu, X } from "lucide-react";
 import logo from "../assets/logocomplet.png";
 
@@ -71,6 +71,8 @@ export default function NavBar() {
 					<img
 						src={logo}
 						alt="JPO MMI Meaux"
+						width={104}
+						height={73}
 						className="h-11 w-auto"
 					/>
 				</Link>

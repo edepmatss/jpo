@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
 import { useSmoothScroll } from "../hooks/useSmoothScroll";
@@ -8,6 +8,7 @@ export function PublicLayout() {
 	useSmoothScroll();
 
 	return (
+		<LazyMotion features={domAnimation} strict>
 		<MotionConfig reducedMotion="user">
 			<div className="flex min-h-screen flex-col">
 				<NavBar />
@@ -20,5 +21,6 @@ export function PublicLayout() {
 				<Footer />
 			</div>
 		</MotionConfig>
+		</LazyMotion>
 	);
 }

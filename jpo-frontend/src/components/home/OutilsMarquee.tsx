@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { m as motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { SplitTitle } from "../motion/SplitTitle";
 
 const LIGNE_DEV = ["HTML", "CSS", "JavaScript", "PHP", "Symfony", "React", "Java", "Spring Boot", "MySQL", "Docker"];
@@ -25,7 +25,7 @@ export function OutilsMarquee() {
 						text={"Les outils\ndu métier"}
 						className="font-display text-4xl leading-[1] font-bold tracking-[-0.03em] md:text-6xl"
 					/>
-					<p className="max-w-xs text-sm text-uge-ink/55">
+					<p className="max-w-xs text-sm text-uge-ink/70">
 						Liste non exhaustive : les outils évoluent avec les projets et les parcours.
 					</p>
 				</div>

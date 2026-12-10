@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 
 type SplitTitleProps = {
 	/** Texte du titre. Un "\n" force un retour à la ligne. */

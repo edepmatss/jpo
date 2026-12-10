@@ -1,5 +1,5 @@
 import type { PointerEvent, ReactNode } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { m as motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 
 type TiltCardProps = {
 	children: ReactNode;

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { m as motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 
 type WordRevealProps = {
 	text: string;
@@ -10,7 +10,8 @@ type WordRevealProps = {
 
 /**
  * Texte révélé mot à mot au rythme du scroll.
- * Opacité minimale de 0,2 pour que le texte reste lisible même avant le passage.
+ * Les mots pas encore révélés restent à une opacité qui garde un contraste
+ * d'au moins 3:1 (seuil WCAG du grand texte) : 0,5 pour l'encre, 0,7 pour le rouge.
  */
 export function WordReveal({ text, className, accents = [] }: WordRevealProps) {
 	const ref = useRef<HTMLParagraphElement>(null);
@@ -31,6 +32,7 @@ export function WordReveal({ text, className, accents = [] }: WordRevealProps) {
 						plage={[debut, fin]}
 						statique={!!reduit}
 						className={accent ? "text-uge-red" : undefined}
+						minimum={accent ? 0.7 : 0.5}
 					>
 						{mot}
 					</Mot>
@@ -46,14 +48,16 @@ function Mot({
 	plage,
 	statique,
 	className,
+	minimum,
 }: {
 	children: string;
 	progression: MotionValue<number>;
 	plage: [number, number];
 	statique: boolean;
 	className?: string;
+	minimum: number;
 }) {
-	const opacite = useTransform(progression, plage, [0.2, 1]);
+	const opacite = useTransform(progression, plage, [minimum, 1]);
 	return (
 		<>
 			<motion.span className={className} style={{ opacity: statique ? 1 : opacite }}>

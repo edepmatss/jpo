@@ -1,0 +1,17 @@
+{
+  "specVersion": "0.91",
+  "entries": [
+    {
+      "identifier": "urn:air:jpo-mmi-meaux.onrender.com:jpo:resume-site",
+      "displayName": "JPO MMI Meaux — résumé du site",
+      "description": "Résumé en Markdown de la journée portes ouvertes du BUT MMI de l'IUT de Meaux : date, lieu, pages du site.",
+      "type": "application/vnd.jpo-mmi.llms+markdown",
+      "url": "https://jpo-mmi-meaux.onrender.com/llms.txt",
+      "representativeQueries": [
+        "Quand a lieu la journée portes ouvertes MMI de Meaux ?",
+        "Comment s'inscrire à la JPO du BUT MMI de l'IUT de Meaux ?",
+        "Quel est le programme des portes ouvertes MMI Meaux ?"
+      ]
+    }
+  ]
+}

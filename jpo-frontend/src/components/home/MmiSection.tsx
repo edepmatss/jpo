@@ -1,5 +1,5 @@
 import { Box, Clapperboard, Code2, Rocket } from "lucide-react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Reveal } from "../motion/Reveal";
 import { SplitTitle } from "../motion/SplitTitle";
 import { TiltCard } from "../motion/TiltCard";

@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { m as motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Calendar, MapPin } from "lucide-react";
 import { Visual } from "./Visual";
 
@@ -56,9 +56,11 @@ export function HeroSection() {
 					</h1>
 
 					<motion.div
-						initial={{ opacity: 0, y: 20 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.8, delay: 0.6, ease: EASE }}
+						// Pas de fondu d'opacité : ce paragraphe est l'élément LCP,
+						// il doit être peint tout de suite (seul le glissement est animé)
+						initial={{ y: 20 }}
+						animate={{ y: 0 }}
+						transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
 					>
 						<p className="mt-8 max-w-md text-lg leading-relaxed text-uge-ink/75">
 							Découvrez la formation Métiers du Multimédia et de l&apos;Internet,
