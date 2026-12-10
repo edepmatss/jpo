@@ -88,6 +88,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/formulaires/*/soumissions").hasRole("PARTICIPANT")
                         // Espace Admin strictement réservé au rôle ADMIN
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // Dépôt de commentaire réservé strictement aux PARTICIPANTS
+                        .requestMatchers(HttpMethod.POST, "/api/commentaires").hasRole("PARTICIPANT")
                         // Tout le reste nécessite d'être connecté (PARTICIPANT ou ADMIN)
                         .anyRequest().authenticated()
                 )
