@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { PublicLayout } from './layouts/PublicLayout';
 import { HomePage } from './pages/HomePage';
+import { InscriptionPage } from './pages/InscriptionPage';
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -23,7 +24,7 @@ export default function App() {
           <Route path="/visite-virtuelle" element={<PlaceholderPage title="Visite Virtuelle 3D (Unity)" />} />
           <Route path="/infos" element={<PlaceholderPage title="Infos pratiques" />} />
           <Route path="/avis" element={<PlaceholderPage title="Avis des visiteurs" />} />
-          <Route path="/inscription" element={<PlaceholderPage title="Inscription JPO" />} />
+          <Route path="/inscription" element={<InscriptionPage />} />
           <Route path="/connexion" element={<PlaceholderPage title="Connexion Participant" />} />
 
           {/* Espace Participant (protégé) */}
