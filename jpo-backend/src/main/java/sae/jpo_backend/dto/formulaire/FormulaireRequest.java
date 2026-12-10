@@ -1,35 +1,21 @@
 package sae.jpo_backend.dto.formulaire;
-import java.util.Date;
-import sae.jpo_backend.dto.formulaire.ReponseRequest;
-import java.util.Map;
 
-public class FormulaireRequest {
-    private Long formulaireId;
-    private Date date;
-    private Map<String, ReponseRequest> reponses;
-    
-    // Getters and setters
-    public Long getFormulaireId() {
-        return formulaireId;
-    }
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
-    public void setFormulaireId(Long formulaireId) {
-        this.formulaireId = formulaireId;
-    }
+import java.time.LocalDateTime;
 
-    public Date getDate() {
-        return date;
-    }
+public record FormulaireRequest(
+        @NotNull(message = "L'identifiant de la JPO est obligatoire")
+        Long idJpo,
 
-    public void setDate(Date date) {
-        this.date = date;
-    }
+        @NotBlank(message = "Le titre du formulaire est obligatoire")
+        @Size(max = 150, message = "Le titre ne doit pas dépasser 150 caractères")
+        String titre,
 
-    public Map<String, ReponseRequest> getReponses() {
-        return reponses;
-    }
-
-    public void setReponses(Map<String, ReponseRequest> reponses) {
-        this.reponses = reponses;
-    }
+        Boolean actif,
+        LocalDateTime dateOuverture,
+        LocalDateTime dateFermeture
+) {
 }

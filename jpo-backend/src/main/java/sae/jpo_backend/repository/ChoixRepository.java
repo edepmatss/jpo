@@ -9,7 +9,4 @@ import java.util.List;
 @Repository
 public interface ChoixRepository extends JpaRepository<Choix, Long> {
     List<Choix> findByQuestionIdQuestionOrderByOrdreAsc(Long idQuestion);
-
-    // Trouver tous les choix d'un formulaire
-    List<Choix> findByFormulaireIdFormulaire(Long idFormulaire);
 }

@@ -1,225 +1,506 @@
 package sae.jpo_backend.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import sae.jpo_backend.entity.Choix;
-import sae.jpo_backend.entity.Formulaire;
-import sae.jpo_backend.entity.Question;
-import sae.jpo_backend.entity.Soumission;
-import sae.jpo_backend.entity.Reponse;
-import sae.jpo_backend.repository.ChoixRepository;
-import sae.jpo_backend.repository.FormulaireRepository;
-import sae.jpo_backend.repository.QuestionRepository;
-import sae.jpo_backend.repository.SoumissionRepository;
-import sae.jpo_backend.repository.ReponseRepository;
-import java.util.Date;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import sae.jpo_backend.dto.formulaire.*;
+import sae.jpo_backend.entity.*;
+import sae.jpo_backend.entity.enums.TypeQuestion;
+import sae.jpo_backend.repository.*;
 
-import java.util.List;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class FormulaireService {
+
     private final FormulaireRepository formulaireRepository;
     private final QuestionRepository questionRepository;
     private final ChoixRepository choixRepository;
     private final SoumissionRepository soumissionRepository;
     private final ReponseRepository reponseRepository;
+    private final JpoRepository jpoRepository;
 
-    @Autowired
-    public FormulaireService(FormulaireRepository formulaireRepository, QuestionRepository questionRepository,
-                             ChoixRepository choixRepository, SoumissionRepository soumissionRepository, ReponseRepository reponseRepository) {
+    public FormulaireService(
+            FormulaireRepository formulaireRepository,
+            QuestionRepository questionRepository,
+            ChoixRepository choixRepository,
+            SoumissionRepository soumissionRepository,
+            ReponseRepository reponseRepository,
+            JpoRepository jpoRepository
+    ) {
         this.formulaireRepository = formulaireRepository;
         this.questionRepository = questionRepository;
         this.choixRepository = choixRepository;
         this.soumissionRepository = soumissionRepository;
         this.reponseRepository = reponseRepository;
+        this.jpoRepository = jpoRepository;
     }
 
-    //ACCES ADMIN SEULEMENT
+    // ==================== PARTICIPANT ====================
 
-    //-------------------CREATION----------------------------
-    public Formulaire saveFormulaire(String titre, Boolean isactif, Long jpoIdJpo) {
-        //creation du formulaire
-        Formulaire form = new Formulaire();
-        form.setTitre(titre);
-        form.setActif(isactif);
-        form.setJpo(jpoIdJpo);
-        //définir la date d'aujourd'hui
-        java.util.Date today = new java.util.Date();
-        form.setDateOuverture(today);
-        return formulaireRepository.save(formulaire);
-    }
-
-    //creation des questions et choix
-    public Question saveQuestion(String intitule, String type, Long ordre, Boolean isobligatoire, Long formulaireId) {
-        //creation de la question
-        Question question = new Question();
-        question.setIntitule(intitule);
-        question.setType(type);
-        question.setOrdre(ordre);
-        question.setObligatoire(isobligatoire);
-        //recupération et ajout du formulaire correspondant
-        question.setFormulaire(formulaireRepository.findById(formulaireId).orElse(null));
-
-        return questionRepository.save(question);
-    }
-
-    //creation des choix
-    public Choix saveChoix(String libelle, Long ordre, Long questionId) {
-        //creation du choix
-        Choix choix = new Choix();
-        choix.setLibelle(libelle);
-        choix.setOrdre(ordre);
-        //recupération et ajout de la question correspondante
-        choix.setQuestion(questionRepository.findById(questionId).orElse(null));
-
-        return choixRepository.save(choix);
-    }
-
-    //activation et desactivation des formulaires
-    public void activateFormulaire(Long idFormulaire) {
-        Formulaire formulaire = formulaireRepository.findById(idFormulaire).orElse(null);
-        if (formulaire != null) {
-            formulaire.setActif(true);
-            formulaireRepository.save(formulaire);
+    @Transactional(readOnly = true)
+    public FormulaireParticipantResponse getFormulaireCourantPourParticipant(Utilisateur utilisateur) {
+        Optional<Jpo> jpoOpt = jpoRepository.findFirstByDateJpoGreaterThanEqualOrderByDateJpoAsc(LocalDate.now());
+        if (jpoOpt.isEmpty()) {
+            List<Jpo> all = jpoRepository.findAll();
+            if (all.isEmpty()) {
+                return new FormulaireParticipantResponse(false, false, "Aucune JPO configurée.", null);
+            }
+            jpoOpt = Optional.of(all.get(all.size() - 1));
         }
-    }
 
-    public void deactivateFormulaire(Long idFormulaire) {
-        Formulaire formulaire = formulaireRepository.findById(idFormulaire).orElse(null);
-        if (formulaire != null) {
-            formulaire.setActif(false);
-            formulaireRepository.save(formulaire);
+        Optional<Formulaire> formOpt = formulaireRepository.findFirstByJpoIdJpoAndActifTrue(jpoOpt.get().getIdJpo());
+        if (formOpt.isEmpty()) {
+            return new FormulaireParticipantResponse(false, false, "Aucun formulaire de satisfaction n'est actif actuellement.", null);
         }
+
+        Formulaire formulaire = formOpt.get();
+        boolean dejaRepondu = soumissionRepository.existsByFormulaireIdFormulaireAndUtilisateurIdUtilisateur(
+                formulaire.getIdFormulaire(), utilisateur.getIdUtilisateur()
+        );
+
+        if (!Boolean.TRUE.equals(utilisateur.getPresence())) {
+            return new FormulaireParticipantResponse(
+                    false,
+                    dejaRepondu,
+                    "Votre présence doit être validée par scan QR le jour de la JPO pour accéder au formulaire.",
+                    null
+            );
+        }
+
+        if (dejaRepondu) {
+            return new FormulaireParticipantResponse(
+                    false,
+                    true,
+                    "Merci ! Vous avez déjà répondu au formulaire de satisfaction.",
+                    null
+            );
+        }
+
+        return new FormulaireParticipantResponse(
+                true,
+                false,
+                "Formulaire accessible.",
+                buildDetail(formulaire)
+        );
     }
 
-    //verification que l'user a repondu au formulaire
-    public boolean hasUserSubmittedForm(Long idFormulaire, Long idUtilisateur) {
-        return soumissionRepository.existsByFormulaireIdFormulaireAndUtilisateurIdUtilisateur(idFormulaire, idUtilisateur);
+    @Transactional
+    public SoumissionResponse soumettreReponses(Long idFormulaire, Utilisateur participant, SoumissionRequest req) {
+        if (!Boolean.TRUE.equals(participant.getPresence())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Votre présence à la JPO doit être validée avant de soumettre le formulaire"
+            );
+        }
+
+        Formulaire formulaire = formulaireRepository.findById(idFormulaire)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Formulaire introuvable"));
+
+        if (!Boolean.TRUE.equals(formulaire.getActif())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ce formulaire n'est pas actif");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        if (formulaire.getDateOuverture() != null && now.isBefore(formulaire.getDateOuverture())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ce formulaire n'est pas encore ouvert");
+        }
+        if (formulaire.getDateFermeture() != null && now.isAfter(formulaire.getDateFermeture())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ce formulaire est clôturé");
+        }
+
+        if (soumissionRepository.existsByFormulaireIdFormulaireAndUtilisateurIdUtilisateur(
+                idFormulaire, participant.getIdUtilisateur()
+        )) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Vous avez déjà répondu à ce formulaire");
+        }
+
+        List<Question> questions = questionRepository.findByFormulaireIdFormulaireOrderByOrdreAsc(idFormulaire);
+        Map<Long, Question> questionMap = questions.stream()
+                .collect(Collectors.toMap(Question::getIdQuestion, q -> q));
+
+        // Vérifier les questions obligatoires
+        Set<Long> answeredQuestionIds = req.reponses().stream()
+                .map(ReponseItemRequest::idQuestion)
+                .collect(Collectors.toSet());
+
+        for (Question q : questions) {
+            if (Boolean.TRUE.equals(q.getObligatoire()) && !answeredQuestionIds.contains(q.getIdQuestion())) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "La question obligatoire '" + q.getIntitule() + "' doit recevoir une réponse"
+                );
+            }
+        }
+
+        Soumission soumission = new Soumission();
+        soumission.setFormulaire(formulaire);
+        soumission.setUtilisateur(participant);
+        soumission.setDateSoumission(now);
+        soumission = soumissionRepository.save(soumission);
+
+        List<Reponse> savedReponses = new ArrayList<>();
+
+        for (ReponseItemRequest item : req.reponses()) {
+            Question question = questionMap.get(item.idQuestion());
+            if (question == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "La question " + item.idQuestion() + " n'appartient pas à ce formulaire"
+                );
+            }
+
+            switch (question.getType()) {
+                case NOTE -> {
+                    if (item.valeurNumerique() == null
+                            || item.valeurNumerique().compareTo(BigDecimal.ONE) < 0
+                            || item.valeurNumerique().compareTo(BigDecimal.valueOf(5)) > 0) {
+                        throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "La question '" + question.getIntitule() + "' attend une note entre 1 et 5"
+                        );
+                    }
+                    Reponse r = new Reponse();
+                    r.setSoumission(soumission);
+                    r.setQuestion(question);
+                    r.setValeurNumerique(item.valeurNumerique());
+                    savedReponses.add(reponseRepository.save(r));
+                }
+                case TEXTE_LIBRE, OUI_NON -> {
+                    if (item.valeurTexte() == null || item.valeurTexte().isBlank()) {
+                        if (Boolean.TRUE.equals(question.getObligatoire())) {
+                            throw new ResponseStatusException(
+                                    HttpStatus.BAD_REQUEST,
+                                    "La question '" + question.getIntitule() + "' attend une réponse texte"
+                            );
+                        }
+                        continue;
+                    }
+                    Reponse r = new Reponse();
+                    r.setSoumission(soumission);
+                    r.setQuestion(question);
+                    r.setValeurTexte(item.valeurTexte().trim());
+                    savedReponses.add(reponseRepository.save(r));
+                }
+                case CHOIX_UNIQUE -> {
+                    if (item.idChoix() == null) {
+                        throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "La question '" + question.getIntitule() + "' attend un idChoix"
+                        );
+                    }
+                    Choix choix = choixRepository.findById(item.idChoix())
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choix introuvable : " + item.idChoix()));
+                    if (!choix.getQuestion().getIdQuestion().equals(question.getIdQuestion())) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ce choix n'appartient pas à cette question");
+                    }
+                    Reponse r = new Reponse();
+                    r.setSoumission(soumission);
+                    r.setQuestion(question);
+                    r.setChoix(choix);
+                    savedReponses.add(reponseRepository.save(r));
+                }
+                case CHOIX_MULTIPLE -> {
+                    if (item.idsChoix() == null || item.idsChoix().isEmpty()) {
+                        if (Boolean.TRUE.equals(question.getObligatoire())) {
+                            throw new ResponseStatusException(
+                                    HttpStatus.BAD_REQUEST,
+                                    "La question '" + question.getIntitule() + "' attend au moins un choix dans idsChoix"
+                            );
+                        }
+                        continue;
+                    }
+                    for (Long idChoix : new LinkedHashSet<>(item.idsChoix())) {
+                        Choix choix = choixRepository.findById(idChoix)
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choix introuvable : " + idChoix));
+                        if (!choix.getQuestion().getIdQuestion().equals(question.getIdQuestion())) {
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le choix " + idChoix + " n'appartient pas à cette question");
+                        }
+                        Reponse r = new Reponse();
+                        r.setSoumission(soumission);
+                        r.setQuestion(question);
+                        r.setChoix(choix);
+                        savedReponses.add(reponseRepository.save(r));
+                    }
+                }
+            }
+        }
+
+        return SoumissionResponse.fromEntity(soumission, savedReponses);
     }
 
-    //-------------------LECTURE----------------------------
-    public Formulaire getFormulaireById(Long id) {
-        return formulaireRepository.findById(id).orElse(null);
+    // ==================== ADMIN : FORMULAIRES ====================
+
+    @Transactional(readOnly = true)
+    public List<FormulaireDetailResponse> adminListerFormulaires() {
+        return formulaireRepository.findAll().stream()
+                .map(this::buildDetail)
+                .toList();
     }
 
-    public List<Formulaire> getFormulairesByJpoId(Long jpoId) {
-        return formulaireRepository.findByJpoId(jpoId);
+    @Transactional(readOnly = true)
+    public FormulaireDetailResponse adminDetailFormulaire(Long idFormulaire) {
+        Formulaire f = formulaireRepository.findById(idFormulaire)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Formulaire introuvable"));
+        return buildDetail(f);
     }
 
-    public List<Question> getQuestionsByFormulaireId(Long formulaireId) {
-        return questionRepository.findByFormulaireIdFormulaireOrderByOrdreAsc(formulaireId);
+    @Transactional
+    public FormulaireDetailResponse creerFormulaire(FormulaireRequest req) {
+        Jpo jpo = jpoRepository.findById(req.idJpo())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "JPO introuvable"));
+
+        Formulaire f = new Formulaire();
+        f.setJpo(jpo);
+        f.setTitre(req.titre().trim());
+        f.setActif(Boolean.TRUE.equals(req.actif()));
+        f.setDateOuverture(req.dateOuverture());
+        f.setDateFermeture(req.dateFermeture());
+
+        return buildDetail(formulaireRepository.save(f));
     }
 
-    public List<Choix> getChoixByQuestionId(Long questionId) {
-        return choixRepository.findByQuestionIdQuestionOrderByOrdreAsc(questionId);
+    @Transactional
+    public FormulaireDetailResponse modifierFormulaire(Long idFormulaire, FormulaireRequest req) {
+        Formulaire f = formulaireRepository.findById(idFormulaire)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Formulaire introuvable"));
+        Jpo jpo = jpoRepository.findById(req.idJpo())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "JPO introuvable"));
+
+        f.setJpo(jpo);
+        f.setTitre(req.titre().trim());
+        if (req.actif() != null) {
+            f.setActif(req.actif());
+        }
+        f.setDateOuverture(req.dateOuverture());
+        f.setDateFermeture(req.dateFermeture());
+
+        return buildDetail(formulaireRepository.save(f));
     }
 
-    public List<Soumission> getSoumissionsByFormulaireId(Long formulaireId) {
-        return soumissionRepository.findByFormulaireIdFormulaireOrderByDateSoumissionDesc(formulaireId);
+    @Transactional
+    public FormulaireDetailResponse toggleActif(Long idFormulaire) {
+        Formulaire f = formulaireRepository.findById(idFormulaire)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Formulaire introuvable"));
+        f.setActif(!Boolean.TRUE.equals(f.getActif()));
+        return buildDetail(formulaireRepository.save(f));
     }
 
-    public Soumission getSoumissionByFormulaireAndUtilisateur(Long idFormulaire, Long idUtilisateur) {
-        return soumissionRepository.findByFormulaireIdFormulaireAndUtilisateurIdUtilisateur(idFormulaire, idUtilisateur)
-                .orElse(null);
-    }
-
-    //-----------------------SUPPRESSION------------------------------
-    //supprimer un formulaire et toutes ses questions, choix, soumissions et réponses associées
-    public void deleteFormulaire(Long idFormulaire) {
-        soumissionRepository.deleteAll(soumissionRepository.findByFormulaireIdFormulaireOrderByDateSoumissionDesc(idFormulaire));
-        reponseRepository.deleteAll(reponseRepository.findByFormulaireIdFormulaire(idFormulaire));
-        choixRepository.deleteAll(choixRepository.findByFormulaireIdFormulaire(idFormulaire));
-        questionRepository.deleteAll(questionRepository.findByFormulaireIdFormulaireOrderByOrdreAsc(idFormulaire));
+    @Transactional
+    public void supprimerFormulaire(Long idFormulaire) {
+        if (!formulaireRepository.existsById(idFormulaire)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Formulaire introuvable");
+        }
         formulaireRepository.deleteById(idFormulaire);
     }
 
-    //supprimer une question et tous ses choix et réponses associées
-    public void deleteQuestion(Long idQuestion) {
-        reponseRepository.deleteAll(reponseRepository.findByQuestionIdQuestion(idQuestion));
-        choixRepository.deleteAll(choixRepository.findByQuestionIdQuestionOrderByOrdreAsc(idQuestion));
+    // ==================== ADMIN : QUESTIONS & CHOIX ====================
+
+    @Transactional
+    public QuestionResponse ajouterQuestion(Long idFormulaire, QuestionRequest req) {
+        Formulaire f = formulaireRepository.findById(idFormulaire)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Formulaire introuvable"));
+
+        Question q = new Question();
+        q.setFormulaire(f);
+        q.setIntitule(req.intitule().trim());
+        q.setType(req.type());
+        q.setOrdre(req.ordre() != null ? req.ordre() : 0);
+        q.setObligatoire(Boolean.TRUE.equals(req.obligatoire()));
+        q = questionRepository.save(q);
+
+        List<ChoixResponse> choixList = new ArrayList<>();
+        if (req.choixInitiaux() != null) {
+            int i = 1;
+            for (String libelle : req.choixInitiaux()) {
+                if (libelle != null && !libelle.isBlank()) {
+                    Choix c = new Choix();
+                    c.setQuestion(q);
+                    c.setLibelle(libelle.trim());
+                    c.setOrdre(i++);
+                    choixList.add(ChoixResponse.fromEntity(choixRepository.save(c)));
+                }
+            }
+        }
+
+        return QuestionResponse.fromEntity(q, choixList);
+    }
+
+    @Transactional
+    public QuestionResponse modifierQuestion(Long idQuestion, QuestionRequest req) {
+        Question q = questionRepository.findById(idQuestion)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Question introuvable"));
+
+        q.setIntitule(req.intitule().trim());
+        q.setType(req.type());
+        if (req.ordre() != null) {
+            q.setOrdre(req.ordre());
+        }
+        if (req.obligatoire() != null) {
+            q.setObligatoire(req.obligatoire());
+        }
+        q = questionRepository.save(q);
+
+        List<ChoixResponse> choix = choixRepository.findByQuestionIdQuestionOrderByOrdreAsc(idQuestion)
+                .stream().map(ChoixResponse::fromEntity).toList();
+        return QuestionResponse.fromEntity(q, choix);
+    }
+
+    @Transactional
+    public void supprimerQuestion(Long idQuestion) {
+        if (!questionRepository.existsById(idQuestion)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Question introuvable");
+        }
         questionRepository.deleteById(idQuestion);
     }
 
-    //supprimer un choix et toutes ses réponses associées
-    public void deleteChoix(Long idChoix) {
-        reponseRepository.deleteAll(reponseRepository.findByChoixIdChoix(idChoix));
+    @Transactional
+    public ChoixResponse ajouterChoix(Long idQuestion, ChoixRequest req) {
+        Question q = questionRepository.findById(idQuestion)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Question introuvable"));
+
+        Choix c = new Choix();
+        c.setQuestion(q);
+        c.setLibelle(req.libelle().trim());
+        c.setOrdre(req.ordre() != null ? req.ordre() : 0);
+        return ChoixResponse.fromEntity(choixRepository.save(c));
+    }
+
+    @Transactional
+    public ChoixResponse modifierChoix(Long idChoix, ChoixRequest req) {
+        Choix c = choixRepository.findById(idChoix)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Choix introuvable"));
+
+        c.setLibelle(req.libelle().trim());
+        if (req.ordre() != null) {
+            c.setOrdre(req.ordre());
+        }
+        return ChoixResponse.fromEntity(choixRepository.save(c));
+    }
+
+    @Transactional
+    public void supprimerChoix(Long idChoix) {
+        if (!choixRepository.existsById(idChoix)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Choix introuvable");
+        }
         choixRepository.deleteById(idChoix);
     }
 
-    //supprimer une soumission et toutes ses réponses associées
-    public void deleteSoumission(Long idSoumission) {
-        reponseRepository.deleteAll(reponseRepository.findBySoumissionIdSoumission(idSoumission));
-        soumissionRepository.deleteById(idSoumission);
-    }
+    // ==================== ADMIN : RESULTATS & EXPORT CSV ====================
 
-
-    //-----------------------MODIFICATION------------------------------
-    //modifier un formulaire
-    public Formulaire updateFormulaire(Long idFormulaire, String titre, Boolean isactif) {
-        Formulaire formulaire = formulaireRepository.findById(idFormulaire).orElse(null);
-        if (formulaire != null) {
-            formulaire.setTitre(titre);
-            formulaire.setActif(isactif);
-            return formulaireRepository.save(formulaire);
+    @Transactional(readOnly = true)
+    public List<SoumissionResponse> listerSoumissions(Long idFormulaire) {
+        if (!formulaireRepository.existsById(idFormulaire)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Formulaire introuvable");
         }
-        return null;
+        return soumissionRepository.findByFormulaireIdFormulaireOrderByDateSoumissionDesc(idFormulaire).stream()
+                .map(s -> SoumissionResponse.fromEntity(s, reponseRepository.findBySoumissionIdSoumission(s.getIdSoumission())))
+                .toList();
     }
 
-    //modifier une question
-    public Question updateQuestion(Long idQuestion, String intitule, String type, Integer ordre, Boolean isobligatoire) {
-        Question question = questionRepository.findById(idQuestion).orElse(null);
-        if (question != null) {
-            question.setIntitule(intitule);
-            question.setType(type);
-            question.setOrdre(ordre);
-            question.setObligatoire(isobligatoire);
-            return questionRepository.save(question);
+    @Transactional(readOnly = true)
+    public FormulaireResultatsResponse consulterResultats(Long idFormulaire) {
+        Formulaire f = formulaireRepository.findById(idFormulaire)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Formulaire introuvable"));
+
+        long totalSoumissions = soumissionRepository.countByFormulaireIdFormulaire(idFormulaire);
+        List<Question> questions = questionRepository.findByFormulaireIdFormulaireOrderByOrdreAsc(idFormulaire);
+
+        List<FormulaireResultatsResponse.QuestionStats> stats = questions.stream().map(q -> {
+            Double noteMoyenne = null;
+            Map<String, Long> repartition = new LinkedHashMap<>();
+            List<String> textes = List.of();
+
+            if (q.getType() == TypeQuestion.NOTE) {
+                noteMoyenne = reponseRepository.avgNoteByQuestion(q.getIdQuestion());
+            } else if (q.getType() == TypeQuestion.CHOIX_UNIQUE || q.getType() == TypeQuestion.CHOIX_MULTIPLE) {
+                for (Object[] row : reponseRepository.countRepartitionChoixByQuestion(q.getIdQuestion())) {
+                    repartition.put((String) row[0], ((Number) row[1]).longValue());
+                }
+            } else {
+                textes = reponseRepository.findByQuestionIdQuestion(q.getIdQuestion()).stream()
+                        .map(Reponse::getValeurTexte)
+                        .filter(Objects::nonNull)
+                        .toList();
+            }
+
+            return new FormulaireResultatsResponse.QuestionStats(
+                    q.getIdQuestion(), q.getIntitule(), q.getType(), noteMoyenne, repartition, textes
+            );
+        }).toList();
+
+        return new FormulaireResultatsResponse(f.getIdFormulaire(), f.getTitre(), totalSoumissions, stats);
+    }
+
+    @Transactional(readOnly = true)
+    public String exporterResultatsCsv(Long idFormulaire) {
+        if (!formulaireRepository.existsById(idFormulaire)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Formulaire introuvable");
         }
-        return null;
-    }
 
-    //modifier un choix
-    public Choix updateChoix(Long idChoix, String libelle, Integer ordre) {
-        Choix choix = choixRepository.findById(idChoix).orElse(null);
-        if (choix != null) {
-            choix.setLibelle(libelle);
-            choix.setOrdre(ordre);
-            return choixRepository.save(choix);
+        List<Question> questions = questionRepository.findByFormulaireIdFormulaireOrderByOrdreAsc(idFormulaire);
+        List<Soumission> soumissions = soumissionRepository.findByFormulaireIdFormulaireOrderByDateSoumissionDesc(idFormulaire);
+
+        StringBuilder sb = new StringBuilder("\uFEFF");
+        sb.append("Date;Nom;Prénom;Email");
+        for (Question q : questions) {
+            sb.append(';').append(csvEscape(q.getIntitule()));
         }
-        return null;
+        sb.append('\n');
+
+        for (Soumission s : soumissions) {
+            List<Reponse> reponses = reponseRepository.findBySoumissionIdSoumission(s.getIdSoumission());
+            Map<Long, List<Reponse>> byQuestion = reponses.stream()
+                    .collect(Collectors.groupingBy(r -> r.getQuestion().getIdQuestion()));
+
+            sb.append(csvEscape(s.getDateSoumission().toString())).append(';')
+                    .append(csvEscape(s.getUtilisateur().getNom())).append(';')
+                    .append(csvEscape(s.getUtilisateur().getPrenom())).append(';')
+                    .append(csvEscape(s.getUtilisateur().getEmail()));
+
+            for (Question q : questions) {
+                List<Reponse> qReps = byQuestion.getOrDefault(q.getIdQuestion(), List.of());
+                String cell = qReps.stream().map(r -> {
+                    if (r.getChoix() != null) return r.getChoix().getLibelle();
+                    if (r.getValeurNumerique() != null) return r.getValeurNumerique().toPlainString();
+                    return r.getValeurTexte() != null ? r.getValeurTexte() : "";
+                }).collect(Collectors.joining(" | "));
+                sb.append(';').append(csvEscape(cell));
+            }
+            sb.append('\n');
+        }
+
+        return sb.toString();
     }
 
-    //ACCES LIBRE
+    // ==================== HELPERS ====================
 
-    //-----------------------CREATION------------------------------
-    //enregistrement des réponses
-    public Reponse saveReponse(String valeurTexte, Double valeurNumerique, Long questionId, Long soumissionId, Long choixId) {
-        Reponse reponse = new Reponse();
-        reponse.setValeurTexte(valeurTexte);
-        reponse.setValeurNumerique(valeurNumerique);
-        reponse.setQuestion(questionRepository.findById(questionId).orElse(null));
-        reponse.setSoumission(soumissionRepository.findById(soumissionId).orElse(null));
-        reponse.setChoix(choixRepository.findById(choixId).orElse(null));
-        return reponseRepository.save(reponse);
+    private FormulaireDetailResponse buildDetail(Formulaire f) {
+        List<QuestionResponse> questions = questionRepository
+                .findByFormulaireIdFormulaireOrderByOrdreAsc(f.getIdFormulaire()).stream()
+                .map(q -> {
+                    List<ChoixResponse> choix = choixRepository
+                            .findByQuestionIdQuestionOrderByOrdreAsc(q.getIdQuestion()).stream()
+                            .map(ChoixResponse::fromEntity)
+                            .toList();
+                    return QuestionResponse.fromEntity(q, choix);
+                })
+                .toList();
+
+        return FormulaireDetailResponse.fromEntity(f, questions);
     }
 
-    //enregistrement des soumissions
-    public Soumission saveSoumission(Date dateSoumission, Long formulaireId, Long utilisateurId) {
-        Soumission soumission = new Soumission();
-        soumission.setDateSoumission(dateSoumission);
-        soumission.setFormulaire(formulaireRepository.findById(formulaireId).orElse(null));
-        soumission.setUtilisateur(utilisateurRepository.findById(utilisateurId).orElse(null));
-        return soumissionRepository.save(soumission);
-    }
-
-    //-----------------------LECTURE------------------------------
-    public List<Reponse> getReponsesByQuestionId(Long questionId) {
-        return reponseRepository.findByQuestionIdQuestion(questionId);
-    }
-
-    //-----------------------SUPPRESSION------------------------------
-    //supprimer une réponse
-    public void deleteReponse(Long idReponse) {
-        reponseRepository.deleteById(idReponse);
+    private String csvEscape(String value) {
+        if (value == null) return "";
+        String escaped = value.replace("\"", "\"\"");
+        if (escaped.contains(";") || escaped.contains("\"") || escaped.contains("\n")) {
+            return "\"" + escaped + "\"";
+        }
+        return escaped;
     }
 }
