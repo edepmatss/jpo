@@ -123,16 +123,16 @@ public class EmailService {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                log.info("Email envoyé via Brevo API à {} ({})", to, subject);
+                log.info("Email envoyé à {} ({})", to, subject);
             } else {
-                log.error("Échec envoi Brevo API ({}): {}", response.statusCode(), response.body());
-                throw new RuntimeException("Erreur lors de l'envoi de l'e-mail via Brevo (" + response.statusCode() + ")");
+                log.error("Échec envoi e-mail ({}): {}", response.statusCode(), response.body());
+                throw new RuntimeException("Erreur lors de l'envoi de l'e-mail");
             }
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {
-            log.error("Erreur réseau lors de l'envoi via Brevo API", e);
-            throw new RuntimeException("Impossible d'envoyer l'e-mail via Brevo", e);
+            log.error("Erreur réseau lors de l'envoi de l'e-mail", e);
+            throw new RuntimeException("Impossible d'envoyer l'e-mail pour le moment", e);
         }
     }
 
