@@ -1,7 +1,11 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { PublicLayout } from './layouts/PublicLayout';
 import { HomePage } from './pages/HomePage';
 import { InscriptionPage } from './pages/InscriptionPage';
+import { LoginPage } from './pages/LoginPage';
+import { AdminLoginPage } from './pages/AdminLoginPage';
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -14,26 +18,34 @@ function PlaceholderPage({ title }: { title: string }) {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<PublicLayout />}>
-          {/* Espace Public */}
-          <Route path="/" element={<HomePage />} />
-          <Route path="/formation" element={<PlaceholderPage title="Département & Formation MMI" />} />
-          <Route path="/programme" element={<PlaceholderPage title="Programme JPO (Conférences & Ateliers)" />} />
-          <Route path="/visite-virtuelle" element={<PlaceholderPage title="Visite Virtuelle 3D (Unity)" />} />
-          <Route path="/infos" element={<PlaceholderPage title="Infos pratiques" />} />
-          <Route path="/avis" element={<PlaceholderPage title="Avis des visiteurs" />} />
-          <Route path="/inscription" element={<InscriptionPage />} />
-          <Route path="/connexion" element={<PlaceholderPage title="Connexion Participant" />} />
+    // AuthProvider tout en haut -> partage user/token/logout dans toute l'app
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            {/* Espace Public */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/formation" element={<PlaceholderPage title="Département & Formation MMI" />} />
+            <Route path="/programme" element={<PlaceholderPage title="Programme JPO (Conférences & Ateliers)" />} />
+            <Route path="/visite-virtuelle" element={<PlaceholderPage title="Visite Virtuelle 3D (Unity)" />} />
+            <Route path="/infos" element={<PlaceholderPage title="Infos pratiques" />} />
+            <Route path="/avis" element={<PlaceholderPage title="Avis des visiteurs" />} />
+            <Route path="/inscription" element={<InscriptionPage />} />
+            <Route path="/connexion" element={<LoginPage />} />
 
-          {/* Espace Participant (protégé) */}
-          <Route path="/espace" element={<PlaceholderPage title="Mon Espace Participant" />} />
+            {/* Espace Participant (protege role PARTICIPANT) */}
+            <Route element={<ProtectedRoute allowedRole="PARTICIPANT" />}>
+              <Route path="/espace" element={<PlaceholderPage title="Mon Espace Participant" />} />
+            </Route>
 
-          {/* Espace Admin (URL dédiée /jpo/admin) */}
-          <Route path="/jpo/admin" element={<PlaceholderPage title="Connexion & Dashboard Admin" />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+            {/* Espace Admin (URL dediee /jpo/admin + dashboard protege role ADMIN) */}
+            <Route path="/jpo/admin" element={<AdminLoginPage />} />
+            <Route element={<ProtectedRoute allowedRole="ADMIN" />}>
+              <Route path="/jpo/admin/dashboard" element={<PlaceholderPage title="Dashboard Administrateur" />} />
+            </Route>
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

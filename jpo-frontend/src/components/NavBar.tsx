@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { m as motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, LogOut, Menu, User, X } from "lucide-react";
 import logo from "../assets/logocomplet.png";
+import { useAuth } from "../context/AuthContext";
 
 const LIENS = [
 	{ to: "/", label: "Accueil" },
@@ -24,10 +25,26 @@ type Indicateur = { left: number; width: number; visible: boolean };
 export default function NavBar() {
 	const [ouvert, setOuvert] = useState(false);
 	const { pathname } = useLocation();
+	const navigate = useNavigate();
+	const { user, logout } = useAuth();
 	const listeRef = useRef<HTMLUListElement>(null);
 	const [indicateur, setIndicateur] = useState<Indicateur>({ left: 0, width: 0, visible: false });
 	const [cachee, setCachee] = useState(false);
 	const { scrollY } = useScroll();
+
+	// lien + libelle vers l'espace prive selon le role
+	const espacePath = user?.role === "ADMIN" ? "/jpo/admin/dashboard" : "/espace";
+	const espaceLabel =
+		user?.role === "ADMIN"
+			? `Admin - ${user.identifiant || user.prenom}`
+			: user?.prenom || "Mon espace";
+
+	// new f(x) deconnexion depuis la navbar -> ferme menu mobile + retour accueil
+	function handleLogout() {
+		logout();
+		setOuvert(false);
+		navigate("/");
+	}
 
 	// La barre disparaît quand on descend et revient dès qu'on remonte
 	useMotionValueEvent(scrollY, "change", (y) => {
@@ -105,20 +122,42 @@ export default function NavBar() {
 					</ul>
 				</nav>
 
-				<div className="hidden md:flex items-center gap-5">
-					<Link
-						to="/connexion"
-						className="text-[15px] text-uge-ink transition-colors hover:text-uge-indigo"
-					>
-						Connexion
-					</Link>
-					<Link
-						to="/inscription"
-						className="inline-flex items-center gap-1.5 rounded-full bg-uge-indigo px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-uge-indigo-dark active:scale-[0.98]"
-					>
-						S&apos;inscrire
-						<ArrowRight className="h-4 w-4" />
-					</Link>
+				<div className="hidden md:flex items-center gap-4">
+					{user ? (
+						<>
+							<Link
+								to={espacePath}
+								className="inline-flex items-center gap-2 rounded-full bg-uge-indigo-soft px-4 py-2 text-sm font-semibold text-uge-indigo transition-colors hover:bg-uge-indigo hover:text-white"
+							>
+								<User className="h-4 w-4" aria-hidden="true" />
+								{espaceLabel}
+							</Link>
+							<button
+								type="button"
+								onClick={handleLogout}
+								className="inline-flex items-center gap-1.5 text-sm font-medium text-uge-ink/70 transition-colors hover:text-uge-red"
+							>
+								<LogOut className="h-4 w-4" aria-hidden="true" />
+								Déconnexion
+							</button>
+						</>
+					) : (
+						<>
+							<Link
+								to="/connexion"
+								className="text-[15px] text-uge-ink transition-colors hover:text-uge-indigo"
+							>
+								Connexion
+							</Link>
+							<Link
+								to="/inscription"
+								className="inline-flex items-center gap-1.5 rounded-full bg-uge-indigo px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-uge-indigo-dark active:scale-[0.98]"
+							>
+								S&apos;inscrire
+								<ArrowRight className="h-4 w-4" />
+							</Link>
+						</>
+					)}
 				</div>
 
 				<button
@@ -157,22 +196,45 @@ export default function NavBar() {
 							</li>
 						))}
 					</ul>
-					<div className="mt-4 flex items-center gap-4">
-						<Link
-							to="/connexion"
-							onClick={() => setOuvert(false)}
-							className="text-uge-ink"
-						>
-							Connexion
-						</Link>
-						<Link
-							to="/inscription"
-							onClick={() => setOuvert(false)}
-							className="inline-flex items-center gap-1.5 rounded-full bg-uge-indigo px-4 py-2 text-sm font-semibold text-white"
-						>
-							S&apos;inscrire
-							<ArrowRight className="h-4 w-4" />
-						</Link>
+					<div className="mt-4 flex flex-wrap items-center gap-4">
+						{user ? (
+							<>
+								<Link
+									to={espacePath}
+									onClick={() => setOuvert(false)}
+									className="inline-flex items-center gap-2 rounded-full bg-uge-indigo-soft px-4 py-2 text-sm font-semibold text-uge-indigo"
+								>
+									<User className="h-4 w-4" aria-hidden="true" />
+									{espaceLabel}
+								</Link>
+								<button
+									type="button"
+									onClick={handleLogout}
+									className="inline-flex items-center gap-1.5 text-sm font-medium text-uge-red"
+								>
+									<LogOut className="h-4 w-4" aria-hidden="true" />
+									Déconnexion
+								</button>
+							</>
+						) : (
+							<>
+								<Link
+									to="/connexion"
+									onClick={() => setOuvert(false)}
+									className="text-uge-ink"
+								>
+									Connexion
+								</Link>
+								<Link
+									to="/inscription"
+									onClick={() => setOuvert(false)}
+									className="inline-flex items-center gap-1.5 rounded-full bg-uge-indigo px-4 py-2 text-sm font-semibold text-white"
+								>
+									S&apos;inscrire
+									<ArrowRight className="h-4 w-4" />
+								</Link>
+							</>
+						)}
 					</div>
 				</nav>
 			)}
