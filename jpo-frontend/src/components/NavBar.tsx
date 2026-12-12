@@ -28,18 +28,25 @@ export default function NavBar() {
 	const navigate = useNavigate();
 	const { user, logout } = useAuth();
 	const listeRef = useRef<HTMLUListElement>(null);
-	const [indicateur, setIndicateur] = useState<Indicateur>({ left: 0, width: 0, visible: false });
+	const [indicateur, setIndicateur] = useState<Indicateur>({
+		left: 0,
+		width: 0,
+		visible: false,
+	});
 	const [cachee, setCachee] = useState(false);
 	const { scrollY } = useScroll();
 
 	// lien + libelle vers l'espace prive selon le role
-	const espacePath = user?.role === "ADMIN" ? "/jpo/admin/dashboard" : "/espace";
+	const espacePath =
+		user?.role === "ADMIN" ? "/jpo/admin/dashboard" : "/espace";
 	const espaceLabel =
 		user?.role === "ADMIN"
-			? `Admin - ${user.identifiant || user.prenom}`
+			? user.prenom
+				? `Admin - ${user.prenom}`
+				: "Admin"
 			: user?.prenom || "Mon espace";
 
-	// new f(x) deconnexion depuis la navbar -> ferme menu mobile + retour accueil
+	// deconnexion depuis la navbar -> ferme menu mobile + retour accueil
 	function handleLogout() {
 		logout();
 		setOuvert(false);
@@ -58,10 +65,16 @@ export default function NavBar() {
 		if (!liste) return;
 
 		const placer = () => {
-			const actif = liste.querySelector<HTMLElement>('a[aria-current="page"]');
+			const actif = liste.querySelector<HTMLElement>(
+				'a[aria-current="page"]',
+			);
 			setIndicateur(
 				actif
-					? { left: actif.offsetLeft, width: actif.offsetWidth, visible: true }
+					? {
+							left: actif.offsetLeft,
+							width: actif.offsetWidth,
+							visible: true,
+						}
 					: (i) => ({ ...i, visible: false }),
 			);
 		};
@@ -98,7 +111,10 @@ export default function NavBar() {
 					aria-label="Navigation principale"
 					className="hidden md:block"
 				>
-					<ul ref={listeRef} className="relative flex items-center gap-1">
+					<ul
+						ref={listeRef}
+						className="relative flex items-center gap-1"
+					>
 						{LIENS.map((lien) => (
 							<li key={lien.to}>
 								<NavLink
@@ -137,7 +153,10 @@ export default function NavBar() {
 								onClick={handleLogout}
 								className="inline-flex items-center gap-1.5 text-sm font-medium text-uge-ink/70 transition-colors hover:text-uge-red"
 							>
-								<LogOut className="h-4 w-4" aria-hidden="true" />
+								<LogOut
+									className="h-4 w-4"
+									aria-hidden="true"
+								/>
 								Déconnexion
 							</button>
 						</>
@@ -204,7 +223,10 @@ export default function NavBar() {
 									onClick={() => setOuvert(false)}
 									className="inline-flex items-center gap-2 rounded-full bg-uge-indigo-soft px-4 py-2 text-sm font-semibold text-uge-indigo"
 								>
-									<User className="h-4 w-4" aria-hidden="true" />
+									<User
+										className="h-4 w-4"
+										aria-hidden="true"
+									/>
 									{espaceLabel}
 								</Link>
 								<button
@@ -212,7 +234,10 @@ export default function NavBar() {
 									onClick={handleLogout}
 									className="inline-flex items-center gap-1.5 text-sm font-medium text-uge-red"
 								>
-									<LogOut className="h-4 w-4" aria-hidden="true" />
+									<LogOut
+										className="h-4 w-4"
+										aria-hidden="true"
+									/>
 									Déconnexion
 								</button>
 							</>
