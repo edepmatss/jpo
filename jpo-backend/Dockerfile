@@ -19,5 +19,5 @@ COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8080
 
-# Limite mémoire adaptée au plan gratuit Render (512 Mo RAM)
-ENTRYPOINT ["java", "-Xmx384m", "-Xms128m", "-jar", "app.jar"]
+# Limite mémoire et GC léger adaptés au plan gratuit Render (512 Mo RAM / 0.1 CPU)
+ENTRYPOINT ["java", "-Xmx256m", "-Xms128m", "-XX:+UseSerialGC", "-jar", "app.jar"]
