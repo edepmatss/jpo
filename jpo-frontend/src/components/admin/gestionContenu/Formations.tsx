@@ -2,6 +2,7 @@
 import { apiFetch } from "../../../services/api";
 import { useEffect, useState } from "react";
 import { Eye, Pencil, Trash2, Plus } from "lucide-react";
+import ConfirmDelete from "./ConfirmDelete";
 
 // Structure des données reçues depuis le backend
 type Formation = {
@@ -20,6 +21,7 @@ type Formation = {
 export default function Formations({ onNext, onAdd }: { onNext: () => void, onAdd: (id:string) => void}) {
     const [formations, setFormations] = useState<Formation[]>([]);
     const [error, setError] = useState("");
+    const [formationASupprimer, setFormationASupprimer] = useState<Formation | null>(null);
 
     // Récupération des formations
     async function recupFormations() {
@@ -33,6 +35,27 @@ export default function Formations({ onNext, onAdd }: { onNext: () => void, onAd
         } catch (err) {
             console.error("Erreur lors de la récupération :", err);
             setError("Impossible de récupérer les formations.");
+        }
+    }
+
+    async function deleteFormation() {
+        try {
+            await apiFetch(
+                `/admin/formations/${formationASupprimer?.idFormation}`,
+                { method: "DELETE" }
+            );
+
+            setFormations((anciennes) =>
+                anciennes.filter(
+                    (f) => f.idFormation !== formationASupprimer?.idFormation
+                )
+            );
+
+            setFormationASupprimer(null);
+        } catch (error) {
+            console.error("Erreur lors de la suppression :", error);
+            setError("Impossible de supprimer cette formation.");
+            setFormationASupprimer(null);
         }
     }
 
@@ -104,6 +127,7 @@ export default function Formations({ onNext, onAdd }: { onNext: () => void, onAd
                                     {formation.description || "Aucune description"}
                                 </p>
                                 <div className="flex gap-3">
+                                    {/* renvoi vers la page de la formation correspondante */}
                                     <button title="Voir">
                                         <Eye size={18} />
                                     </button>
@@ -112,7 +136,10 @@ export default function Formations({ onNext, onAdd }: { onNext: () => void, onAd
                                         <Pencil size={18} />
                                     </button>
 
-                                    <button title="Supprimer">
+                                    <button
+                                        title="Supprimer"
+                                        onClick={() => setFormationASupprimer(formation)}
+                                    >
                                         <Trash2 size={18} />
                                     </button>
                                 </div>
@@ -123,6 +150,13 @@ export default function Formations({ onNext, onAdd }: { onNext: () => void, onAd
                 )}
 
             </div>
+            {formationASupprimer && (
+                <ConfirmDelete
+                    intitule={formationASupprimer.intitule}
+                    onCancel={() => setFormationASupprimer(null)}
+                    onConfirm={deleteFormation}
+                />
+            )}
         </div>
     );
 }

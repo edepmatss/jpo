@@ -7,7 +7,7 @@ import Formations from "./Formations";
 
 //Layout avec les étapes de création d'un contenu
 export default function Etapes() {
-    const [step, setStep] = useState(0);
+    const [step, setStep] = useState(2);
     const [idFormation, setidFormation] = useState("")
 
     return (
