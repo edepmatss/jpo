@@ -6,6 +6,7 @@ import { HomePage } from "./pages/HomePage";
 import { InscriptionPage } from "./pages/InscriptionPage";
 import { LoginPage } from "./pages/LoginPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
+import { AdminGestionContenuPage } from "./pages/AdminGestionContenuPage";
 
 function PlaceholderPage({ title }: { title: string }) {
 	return (
@@ -85,6 +86,9 @@ export default function App() {
 									<PlaceholderPage title="Dashboard Administrateur" />
 								}
 							/>
+
+							{/* dashboard gestion contenu Admin */}
+                                                <Route path="/jpo/admin/dashboard/gestion-contenu-formation" element={<AdminGestionContenuPage />} />
 						</Route>
 					</Route>
 

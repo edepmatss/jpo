@@ -1,0 +1,128 @@
+
+import { apiFetch } from "../../../services/api";
+import { useEffect, useState } from "react";
+import { Eye, Pencil, Trash2, Plus } from "lucide-react";
+
+// Structure des données reçues depuis le backend
+type Formation = {
+    idFormation: number;
+    intitule: string;
+    description: string;
+    objectifs: string;
+    competences: string;
+    duree: string;
+    conditionsAdmission: string;
+    debouches: string;
+    poursuiteEtudes: string;
+    publie: boolean;
+};
+
+export default function Formations({ onNext, onAdd }: { onNext: () => void, onAdd: (id:string) => void}) {
+    const [formations, setFormations] = useState<Formation[]>([]);
+    const [error, setError] = useState("");
+
+    // Récupération des formations
+    async function recupFormations() {
+        try {
+            setError("");
+
+            const data = await apiFetch<Formation[]>("/admin/formations");
+
+            setFormations(data);
+
+        } catch (err) {
+            console.error("Erreur lors de la récupération :", err);
+            setError("Impossible de récupérer les formations.");
+        }
+    }
+
+    useEffect(() => {
+        recupFormations();
+    }, []);
+
+    // Affichage en cas d'erreur
+    if (error) {
+        return (
+            <div className="p-4">
+                <p className="text-red-600">{error}</p>
+                <button onClick={recupFormations}>
+                    Réessayer
+                </button>
+            </div>
+        );
+    }
+
+    return (
+        <div className="w-full">
+
+            {/* En-tête */}
+            <div className="flex justify-between items-center mb-6">
+                <div>
+                    <h2 className="text-2xl font-bold">
+                        Mes formations
+                    </h2>
+                    <p className="text-gray-500">
+                        {formations.length} formation(s) enregistrée(s)
+                    </p>
+                </div>
+
+                <button className="flex items-center gap-2 rounded-full bg-uge-indigo ps-6 pe-8 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50" onClick={onNext}>
+                    <Plus size={18} />
+                    Ajouter
+                </button>
+            </div>
+
+            {/* Liste des formations */}
+            <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
+
+                {formations.length === 0 ? (
+                    <p>Aucune formation enregistrée.</p>
+                ) : (
+                    formations.map((formation) => (
+                        <div
+                            key={formation.idFormation}
+                            className="bg-white p-5 rounded-xl shadow-sm border border-gray-200"
+                        >
+                            <div className="flex justify-between items-start mb-3">
+
+                                <h3 className="text-lg font-bold">
+                                    {formation.intitule}
+                                </h3>
+
+                                <span className={`text-xs px-3 py-1 rounded-full ${
+                                    formation.publie
+                                        ? "bg-green-100 text-green-700"
+                                        : "bg-gray-100 text-gray-600"
+                                }`}>
+                                    {formation.publie ? "Publié" : "Brouillon"}
+                                </span>
+
+                            </div>
+
+                            <div className="flex justify-between items-center">
+                                <p className="text-gray-600 text-sm mb-4">
+                                    {formation.description || "Aucune description"}
+                                </p>
+                                <div className="flex gap-3">
+                                    <button title="Voir">
+                                        <Eye size={18} />
+                                    </button>
+
+                                    <button title="Modifier" onClick={() => onAdd(String(formation.idFormation))}>
+                                        <Pencil size={18} />
+                                    </button>
+
+                                    <button title="Supprimer">
+                                        <Trash2 size={18} />
+                                    </button>
+                                </div>
+
+                            </div>
+                        </div>
+                    ))
+                )}
+
+            </div>
+        </div>
+    );
+}
