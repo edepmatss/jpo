@@ -3,10 +3,12 @@ import { X, Trash2, AlertTriangle } from "lucide-react";
 
 export default function ConfirmDelete({
     intitule,
+    objet = "formation",
     onConfirm,
     onCancel
 }:{
     intitule: string;
+    objet?: string;
     onConfirm: () => void;
     onCancel: () => void;
 }) {
@@ -32,11 +34,11 @@ export default function ConfirmDelete({
 
                 {/* Texte */}
                 <h2 className="font-display text-2xl font-bold tracking-tight">
-                    Supprimer cette formation ?
+                    Supprimer cet élément : {objet} ?
                 </h2>
 
                 <p className="mt-3 text-sm leading-relaxed text-uge-ink/70">
-                    Êtes-vous sûr de supprimer la formation{" "}
+                    Êtes-vous sûr de supprimer ({objet}){" "}
                     <strong className="text-uge-ink">{intitule}</strong>.
                     Cette action est définitive.
                 </p>

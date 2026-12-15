@@ -18,10 +18,34 @@ type Formation = {
     publie: boolean;
 };
 
+type Parcours = {
+    idParcours: number;
+    idFormation: number;
+    intituleFormation: string;
+    intitule: string;
+    description: string;
+    publie: boolean;
+    enseignements: unknown[] | null;
+};
+
+type Enseignements = {
+    idEnseignement: number;
+    idParcours: number;
+    intituleEnseignement: string;
+    intitule: string;
+    description: string;
+    type: unknown[] | null;
+    ordre: number;
+    publie: boolean;
+};
+
 export default function Formations({ onNext, onAdd }: { onNext: () => void, onAdd: (id:string) => void}) {
     const [formations, setFormations] = useState<Formation[]>([]);
     const [error, setError] = useState("");
     const [formationASupprimer, setFormationASupprimer] = useState<Formation | null>(null);
+    const [nbParcours, setNbParcours] = useState<Record<number, number>>({});
+    const [nbEnseignements, setNbEnseignements] = useState<Record<number, number>>({});
+    const [parcours, setParcours] = useState<Parcours[]>([]);
 
     // Récupération des formations
     async function recupFormations() {
@@ -59,8 +83,63 @@ export default function Formations({ onNext, onAdd }: { onNext: () => void, onAd
         }
     }
 
-    useEffect(() => {
-        recupFormations();
+    async function recupParcours() {
+    try {
+        const data = await apiFetch<Parcours[]>("/admin/parcours");
+
+        setParcours(data);
+
+        const compte: Record<number, number> = {};
+
+        data.forEach((p) => {
+            compte[p.idFormation] = (compte[p.idFormation] || 0) + 1;
+        });
+
+        setNbParcours(compte);
+        return data;
+
+    } catch (err) {
+        console.error("Erreur lors de la récupération des parcours :", err);
+        setError("Impossible de récupérer les parcours.");
+    }
+}
+
+    async function recupEnseignements(parcours: Parcours[]) {
+    try {
+        const data = await apiFetch<Enseignements[]>("/admin/enseignements");
+
+        const compte: Record<number, number> = {};
+
+        data.forEach((enseignement) => {
+            const parcoursFormation = parcours.find(
+                (p) => p.idParcours === enseignement.idParcours
+            );
+
+            if (parcoursFormation) {
+                const idFormation = parcoursFormation.idFormation;
+
+                compte[idFormation] = (compte[idFormation] || 0) + 1;
+            }
+        });
+
+        setNbEnseignements(compte);
+
+    } catch (err) {
+        console.error("Erreur lors de la récupération des enseignements :", err);
+        setError("Impossible de récupérer les enseignements.");
+    }
+}
+
+        useEffect(() => {
+        async function chargerDonnees() {
+            await recupFormations();
+            const parcoursRecus = await recupParcours();
+            if (parcoursRecus) {
+                await recupEnseignements(parcoursRecus);
+            }
+        }
+
+        chargerDonnees();
     }, []);
 
     // Affichage en cas d'erreur
@@ -124,7 +203,7 @@ export default function Formations({ onNext, onAdd }: { onNext: () => void, onAd
 
                             <div className="flex justify-between items-center">
                                 <p className="text-gray-600 text-sm mb-4">
-                                    {formation.description || "Aucune description"}
+                                   {nbParcours[formation.idFormation] || 0} parcour(s) - {nbEnseignements[formation.idFormation] || 0} enseignement(s) - 0 ressource(s)
                                 </p>
                                 <div className="flex gap-3">
                                     {/* renvoi vers la page de la formation correspondante */}

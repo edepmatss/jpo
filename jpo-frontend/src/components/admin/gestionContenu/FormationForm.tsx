@@ -1,4 +1,3 @@
-
 import { useEffect, useState, type FormEvent } from "react";
 import { apiFetch } from "../../../services/api";
 
@@ -27,7 +26,15 @@ const formationVide: Formation = {
   publie: false,
 };
 
-export default function FormationForm({ onNext, onBack, idFormation }: { onNext: () => void; onBack: () => void; idFormation?: number | string }) {
+export default function FormationForm({
+  onNext,
+  onBack,
+  idFormation,
+}: {
+  onNext: (id: number) => void;
+  onBack: () => void;
+  idFormation?: number | string;
+}) {
   const [formation, setFormation] = useState<Formation>(formationVide);
   const [chargement, setChargement] = useState(false);
   const [chargementInitial, setChargementInitial] = useState(!!idFormation);
@@ -53,7 +60,7 @@ export default function FormationForm({ onNext, onBack, idFormation }: { onNext:
         });
 
         const formationTrouvee = formations.find(
-          (f) => String(f.idFormation) === String(idFormation)
+          (f) => String(f.idFormation) === String(idFormation),
         );
 
         if (formationTrouvee) {
@@ -74,7 +81,7 @@ export default function FormationForm({ onNext, onBack, idFormation }: { onNext:
 
   // Mise à jour des champs
   function handleChange(
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) {
     const { name, value } = e.target;
 
@@ -89,13 +96,15 @@ export default function FormationForm({ onNext, onBack, idFormation }: { onNext:
     e.preventDefault();
     setChargement(true);
     setMessage("");
+    const bouton = (e.nativeEvent as SubmitEvent)
+    .submitter as HTMLButtonElement | null;
 
     try {
       const url = modeModification
         ? `/admin/formations/${idFormation}`
         : "/admin/formations";
 
-      await apiFetch(url, {
+      const resultat = await apiFetch<Formation>(url, {
         method: modeModification ? "PUT" : "POST",
         body: JSON.stringify({
           intitule: formation.intitule,
@@ -110,13 +119,28 @@ export default function FormationForm({ onNext, onBack, idFormation }: { onNext:
         }),
       });
 
+      // récupèration idFormation
+      const nouvelId = resultat.idFormation ?? Number(idFormation);
+
+      if (!nouvelId) {
+        throw new Error("L'identifiant de la formation est introuvable.");
+      }
+
       setMessage(
         modeModification
           ? "Formation modifiée avec succès !"
-          : "Formation créée avec succès !"
+          : "Formation créée avec succès !",
       );
 
-      onNext();
+      if (bouton?.value === "parcours") {
+            // On passe aux parcours avec l'ID de la formation
+            onNext(nouvelId);
+        } else {
+            // On revient à la liste des formations
+            setFormation(formationVide);
+            onBack();
+        }
+
     } catch (error) {
       console.error(error);
       setMessage("Une erreur est survenue lors de l'enregistrement.");
@@ -140,21 +164,19 @@ export default function FormationForm({ onNext, onBack, idFormation }: { onNext:
   return (
     <section className="relative min-h-screen px-6 py-10">
       <div className="mx-auto w-[80%] max-w-7xl">
-
         {/* En-tête */}
         <div className="mb-10">
-
           <p className="mt-5 border-b border-uge-ink/20 pb-3 text-xl font-semibold">
-            {modeModification ? "Modifier une formation" : "Créer une formation"}
+            {modeModification
+              ? "Modifier une formation"
+              : "Créer une formation"}
           </p>
         </div>
 
         <form onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.5fr_0.8fr]">
-
             {/* Formulaire */}
             <div className="space-y-6">
-
               <div>
                 <label className="mb-2 block text-sm font-semibold">
                   Titre de la formation *
@@ -305,9 +327,7 @@ export default function FormationForm({ onNext, onBack, idFormation }: { onNext:
                 <p className="mb-4 font-semibold">Statut de publication</p>
 
                 <label className="flex cursor-pointer items-center justify-between">
-                  <span className="text-sm text-uge-ink/70">
-                    Publié
-                  </span>
+                  <span className="text-sm text-uge-ink/70">Publié</span>
 
                   <input
                     type="checkbox"
@@ -334,33 +354,29 @@ export default function FormationForm({ onNext, onBack, idFormation }: { onNext:
 
           {/* Actions */}
           <div className="mt-10 flex justify-end gap-4 border-t border-uge-ink/15 pt-6">
+            {/* on intervient que sur la formation */}
             <button
               type="submit"
+              value="liste"
               disabled={chargement}
-              onSubmit={() => {
-                setFormation(formationVide);
-                onBack();
-              }}
               className="rounded-full bg-uge-indigo px-8 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {chargement
                 ? "Enregistrement..."
-                : modeModification
-                  ? "Enregistrer les modifications"
                   : "Enregistrer la formation"}
             </button>
 
+    {/* on intervient sur tout */}
             <button
-              type="button"
-              onSubmit={() => {
-                setFormation(formationVide);
-                onNext();
-              }}
+              type="submit"
+              value="parcours"
               className="rounded-full border border-uge-ink/20 px-6 py-3 text-sm font-semibold transition hover:bg-white"
             >
-                {modeModification
-                  ? "Modifier les parcours →"
-                  : "Ajouter des parcours →"}
+              {chargement
+                ? "Enregistrement..." 
+                : modeModification
+                    ? "Modifier les parcours →"
+                : "Ajouter des parcours →"}
             </button>
           </div>
         </form>
