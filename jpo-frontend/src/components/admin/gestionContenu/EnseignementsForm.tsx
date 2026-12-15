@@ -307,7 +307,7 @@ export default function EnseignementsForm({
                     key={e.idEnseignement}
                     className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-uge-ink/5"
                   >
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 grid grid-cols-1">
                       <h3 className="truncate font-display text-base font-bold">
                         {e.intitule}
                       </h3>
