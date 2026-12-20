@@ -4,6 +4,7 @@ import ParcoursForm from "./ParcoursForm";
 import EnseignementsForm from "./EnseignementsForm";
 import RessourceForm from "./RessourceForm";
 import Formations from "./Formations";
+import { Surligne, Eclats, BarresBleues, Arc } from "../Decor";
 
 const ETAPES = ["Formations", "Parcours", "Enseignements", "Ressources"];
 
@@ -16,9 +17,16 @@ export default function Etapes() {
   };
 
   return (
-    <div className="flex min-h-screen w-4/5 mx-auto flex-col pt-3">
-      <h1 className="mb-4 text-3xl font-bold">Formations & Contenus</h1>
+    <div className="relative flex min-h-screen w-4/5 mx-auto flex-col pt-3">
+      <Arc className="absolute -right-24 top-40 -z-10 h-40 w-40" />
+      <BarresBleues className="absolute -left-12 top-2" />
 
+      <h1 className="mb-4 flex items-start gap-2 text-3xl font-bold">
+        <span>
+          Formations & <Surligne>Contenus</Surligne>
+        </span>
+        <Eclats />
+      </h1>
       {/* nav étapes */}
       <ul className="relative flex flex-row gap-x-2 justify-center">
         {ETAPES.map((nom, i) => {

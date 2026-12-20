@@ -2,6 +2,15 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import { apiFetch } from "../../../services/api";
 import ConfirmDelete from "./ConfirmDelete";
+import { Surligne } from "../Decor";
+
+const FOND_RESSOURCE: Record<string, string> = {
+  PDF: "bg-[#eaff2e]",
+  LIEN: "bg-[#4fd5f5]",
+  VIDEO: "bg-[#a6e22e]",
+  IMAGE: "bg-[#2f6bff] text-white",
+  AUTRE: "bg-uge-mist",
+};
 
 type Ressource = {
   idRessource: number;
@@ -203,7 +212,7 @@ export default function RessourceForm({ idFormation, onNext, onBack }: Props) {
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-3xl font-extrabold tracking-tight">
-            Les ressources
+            Les <Surligne couleur="bg-[#a6e22e]">ressources</Surligne>
           </h2>
           <p className="mt-1 text-sm text-uge-ink/60">
             {ressources.length} ressource(s) dans ce dossier
@@ -273,9 +282,13 @@ export default function RessourceForm({ idFormation, onNext, onBack }: Props) {
                       </button>
                     </div>
 
-                    <p className="font-display text-3xl font-extrabold text-uge-indigo">
+                    <span
+                      className={`inline-flex rounded-xl px-3 py-2 font-display text-xl font-extrabold ${
+                        FOND_RESSOURCE[r.type] ?? "bg-uge-mist"
+                      }`}
+                    >
                       {TYPES.find((t) => t.valeur === r.type)?.label ?? r.type}
-                    </p>
+                    </span>
                     <h3 className="mt-3 truncate text-sm font-semibold">
                       {r.titre}
                     </h3>

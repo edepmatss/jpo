@@ -2,6 +2,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import { apiFetch } from "../../../services/api";
 import ConfirmDelete from "./ConfirmDelete";
+import { Surligne } from "../Decor";
+
+const FOND_TYPE: Record<string, string> = {
+  MATIERE: "bg-[#ABF30C]",
+  SAE: "bg-[#55E5FD]",
+  PROJET_TUTORE: "bg-[#104EFD]",
+};
 
 type Parcours = {
   idParcours: number;
@@ -225,7 +232,7 @@ export default function EnseignementsForm({
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-3xl font-extrabold tracking-tight">
-            Les enseignements
+            Les <Surligne couleur="bg-[#4fd5f5]">enseignements</Surligne>
           </h2>
           <p className="mt-1 text-sm text-uge-ink/60">
             {liste.length} enseignement(s) dans ce parcours
@@ -317,8 +324,13 @@ export default function EnseignementsForm({
                     </div>
 
                     {e.type && (
-                      <span className="rounded-full bg-uge-mist px-3 py-1 text-xs font-medium">
-                        {e.type}
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                          FOND_TYPE[e.type] ?? "bg-gray-100"
+                        }`}
+                      >
+                        {TYPES_ENSEIGNEMENT.find((t) => t.valeur === e.type)
+                          ?.label ?? e.type}
                       </span>
                     )}
 
