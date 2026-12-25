@@ -6,6 +6,10 @@ import { HomePage } from "./pages/HomePage";
 import { InscriptionPage } from "./pages/InscriptionPage";
 import { LoginPage } from "./pages/LoginPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
+import { AdminParticipants } from './pages/AdminParticipants';
+import { EspaceParticipant } from './pages/EspaceParticipants';
+import { AdminProgramme } from './pages/AdminProgramme';
+import Avis from './pages/Avis';
 
 function PlaceholderPage({ title }: { title: string }) {
 	return (
@@ -51,12 +55,7 @@ export default function App() {
 								<PlaceholderPage title="Infos pratiques" />
 							}
 						/>
-						<Route
-							path="/avis"
-							element={
-								<PlaceholderPage title="Avis des visiteurs" />
-							}
-						/>
+						<Route path="/avis" element={<Avis />} />
 						<Route
 							path="/inscription"
 							element={<InscriptionPage />}
@@ -70,10 +69,8 @@ export default function App() {
 							}
 						>
 							<Route
-								path="/espace"
-								element={
-									<PlaceholderPage title="Mon Espace Participant" />
-								}
+    							path="/espaceParticipant"
+    							element={<EspaceParticipant />}
 							/>
 						</Route>
 
@@ -85,6 +82,14 @@ export default function App() {
 									<PlaceholderPage title="Dashboard Administrateur" />
 								}
 							/>
+							<Route
+        						path="/jpo/admin/participants"
+        						element={<AdminParticipants />}
+    						/>
+							<Route
+        						path="/jpo/admin/programme"
+        						element={<AdminProgramme />}
+    						/>
 						</Route>
 					</Route>
 

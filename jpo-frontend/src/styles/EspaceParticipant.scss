@@ -1,0 +1,302 @@
+$ink: var(--color-uge-ink, #0a0a0a);
+$blue: var(--color-uge-indigo, #2a44ff);
+$yellow: #f3ef3a;
+$mint: #bfe6d4;
+$paper: #faf8f2;
+$line: #e7e3d8;
+$err: #c62828;
+$radius-card: 22px;
+$bp-mobile: 760px;
+
+@mixin card {
+  background: #fff;
+  border-radius: $radius-card;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.ep {
+  font-family: var(--font-sans, "Poppins", system-ui, sans-serif);
+  background: $paper;
+  color: $ink;
+  min-height: 100vh;
+
+  h1 {
+    font-size: 1.7rem;
+    font-weight: 900;
+    margin: 0 0 0.75rem;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    line-height: 1.5;
+    max-width: 60ch;
+  }
+
+  &-loading {
+    padding: 3rem;
+  }
+
+  // ----- Barre de navigation
+  &-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 2rem;
+    background: #fff;
+    border-bottom: 1px solid $line;
+
+    nav {
+      display: flex;
+      gap: 1.5rem;
+
+      a {
+        color: $ink;
+        text-decoration: none;
+        font-size: 0.9rem;
+
+        &:hover {
+          text-decoration: underline;
+          text-decoration-color: $yellow;
+          text-decoration-thickness: 4px;
+        }
+      }
+    }
+  }
+
+  &-logo {
+    font-weight: 900;
+    line-height: 0.9;
+    font-size: 1.1rem;
+    color: $ink;
+    text-decoration: none;
+  }
+
+  // ----- Mise en page
+  &-main {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+
+  &-side {
+    @include card;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1rem;
+    align-self: start;
+
+    button {
+      text-align: left;
+      border: 0;
+      background: none;
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+
+      &:hover {
+        background: $paper;
+      }
+
+      &.on {
+        background: $yellow;
+        font-weight: 700;
+      }
+    }
+  }
+
+  &-hello {
+    font-weight: 800;
+    margin: 0.25rem 0.5rem 0.75rem;
+  }
+
+  &-card {
+    @include card;
+    padding: 2rem;
+    min-height: 320px;
+  }
+
+  // ----- QR Code
+  &-qr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .qr-box {
+    background: #fff;
+    padding: 1rem;
+    border: 3px solid $ink;
+    border-radius: 20px;
+    box-shadow: 8px 8px 0 $yellow;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    background: #eee;
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    &.ok {
+      background: $mint;
+    }
+  }
+
+  // ----- Formulaires
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 420px;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    &.check {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+    }
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"] {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid #d6d2c6;
+    border-radius: 10px;
+    font: inherit;
+  }
+
+  input:focus-visible,
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid $blue;
+    outline-offset: 2px;
+  }
+
+  fieldset {
+    border: 1px solid $line;
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    &:disabled {
+      opacity: 0.55;
+      background: #f3f1ea;
+    }
+  }
+
+  // ----- Boutons
+  .btn {
+    display: inline-block;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.7rem 1.4rem;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: none;
+    align-self: flex-start;
+
+    &-dark {
+      background: $ink;
+      color: #fff;
+    }
+
+    &-yellow {
+      background: $yellow;
+      color: $ink;
+      margin-top: 1rem;
+    }
+
+    &-danger {
+      background: $err;
+      color: #fff;
+    }
+  }
+
+  &-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  // ----- Réservations
+  &-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      background: $paper;
+      border-radius: 12px;
+      border-left: 6px solid $blue;
+    }
+  }
+
+  // ----- Messages
+  &-msg {
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    margin: 0 0 1rem;
+
+    &.ok {
+      background: $mint;
+    }
+
+    &.err {
+      background: #fde4e4;
+      color: $err;
+    }
+  }
+
+  // ----- Mobile
+  @media (max-width: $bp-mobile) {
+    &-main {
+      grid-template-columns: 1fr;
+    }
+
+    &-side {
+      flex-direction: row;
+      overflow-x: auto;
+
+      button {
+        white-space: nowrap;
+      }
+    }
+
+    &-hello,
+    &-nav nav {
+      display: none;
+    }
+  }
+}
