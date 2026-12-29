@@ -4,6 +4,8 @@ import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { PublicLayout } from "./layouts/PublicLayout";
 import { HomePage } from "./pages/HomePage";
 import { InscriptionPage } from "./pages/InscriptionPage";
+import { InfosPage } from "./pages/InfosPage";
+import { ProgrammePage } from "./pages/ProgrammePage";
 import { LoginPage } from "./pages/LoginPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
 
@@ -33,24 +35,14 @@ export default function App() {
 								<PlaceholderPage title="Département & Formation MMI" />
 							}
 						/>
-						<Route
-							path="/programme"
-							element={
-								<PlaceholderPage title="Programme JPO (Conférences & Ateliers)" />
-							}
-						/>
+						<Route path="/programme" element={<ProgrammePage />} />
 						<Route
 							path="/visite-virtuelle"
 							element={
 								<PlaceholderPage title="Visite Virtuelle 3D (Unity)" />
 							}
 						/>
-						<Route
-							path="/infos"
-							element={
-								<PlaceholderPage title="Infos pratiques" />
-							}
-						/>
+						<Route path="/infos" element={<InfosPage />} />
 						<Route
 							path="/avis"
 							element={
