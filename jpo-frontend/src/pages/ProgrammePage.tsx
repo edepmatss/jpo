@@ -1,4 +1,3 @@
-// page publique /programme : liste des événements de la JPO, avec un filtre par catégorie
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, Clock, MapPin, User } from "lucide-react";
@@ -32,7 +31,6 @@ export function ProgrammePage() {
 	const [erreur, setErreur] = useState(false);
 	const [filtre, setFiltre] = useState("TOUS");
 
-	// au chargement de la page : on récupère la JPO et ses événements
 	useEffect(() => {
 		getJpoCourante()
 			.then(setJpo)

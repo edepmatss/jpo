@@ -1,4 +1,3 @@
-// page publique /infos : accès à l'IUT, déroulement de la visite, FAQ et contact
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -19,7 +18,6 @@ import {
 	type Jpo,
 } from "../services/programmeService";
 
-// valeurs affichées tant que l'API n'a pas répondu (mêmes infos que le reste du site)
 const JPO_PAR_DEFAUT: Jpo = {
 	dateJpo: "2027-01-30",
 	heureDebut: "09:00:00",
@@ -28,7 +26,6 @@ const JPO_PAR_DEFAUT: Jpo = {
 	adresse: "17 Rue Jablinot, 77100 Meaux",
 };
 
-// position du 17 rue Jablinot (Base Adresse Nationale)
 const CARTE =
 	"https://www.openstreetmap.org/export/embed.html?bbox=2.8705,48.9512,2.8858,48.9582&layer=mapnik&marker=48.954686,2.878153";
 
@@ -84,7 +81,6 @@ const FAQ = [
 export function InfosPage() {
 	const [jpo, setJpo] = useState(JPO_PAR_DEFAUT);
 
-	// on récupère les vraies infos ; si l'API ne répond pas, on garde celles par défaut
 	useEffect(() => {
 		getJpoCourante()
 			.then(setJpo)
