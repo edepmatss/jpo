@@ -8,6 +8,7 @@ import { InfosPage } from "./pages/InfosPage";
 import { ProgrammePage } from "./pages/ProgrammePage";
 import { LoginPage } from "./pages/LoginPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
+import { AdminGestionContenuPage } from "./pages/AdminGestionContenuPage";
 
 function PlaceholderPage({ title }: { title: string }) {
 	return (
@@ -50,6 +51,13 @@ export default function App() {
 							}
 						/>
 						<Route
+							path="/infos"
+							element={
+								<PlaceholderPage title="Infos pratiques" />
+							}
+						/>
+						<Route path="/avis" element={<Avis />} />
+						<Route
 							path="/inscription"
 							element={<InscriptionPage />}
 						/>
@@ -62,10 +70,8 @@ export default function App() {
 							}
 						>
 							<Route
-								path="/espace"
-								element={
-									<PlaceholderPage title="Mon Espace Participant" />
-								}
+    							path="/espaceParticipant"
+    							element={<EspaceParticipant />}
 							/>
 						</Route>
 
@@ -77,6 +83,9 @@ export default function App() {
 									<PlaceholderPage title="Dashboard Administrateur" />
 								}
 							/>
+
+							{/* dashboard gestion contenu Admin */}
+                                                <Route path="/jpo/admin/dashboard/gestion-contenu-formation" element={<AdminGestionContenuPage />} />
 						</Route>
 					</Route>
 
