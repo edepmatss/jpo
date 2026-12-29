@@ -6,10 +6,7 @@ import { HomePage } from "./pages/HomePage";
 import { InscriptionPage } from "./pages/InscriptionPage";
 import { LoginPage } from "./pages/LoginPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
-import { AdminParticipants } from './pages/AdminParticipants';
-import { EspaceParticipant } from './pages/EspaceParticipants';
-import { AdminProgramme } from './pages/AdminProgramme';
-import Avis from './pages/Avis';
+import { AdminGestionContenuPage } from "./pages/AdminGestionContenuPage";
 
 function PlaceholderPage({ title }: { title: string }) {
 	return (
@@ -82,14 +79,9 @@ export default function App() {
 									<PlaceholderPage title="Dashboard Administrateur" />
 								}
 							/>
-							<Route
-        						path="/jpo/admin/participants"
-        						element={<AdminParticipants />}
-    						/>
-							<Route
-        						path="/jpo/admin/programme"
-        						element={<AdminProgramme />}
-    						/>
+
+							{/* dashboard gestion contenu Admin */}
+                                                <Route path="/jpo/admin/dashboard/gestion-contenu-formation" element={<AdminGestionContenuPage />} />
 						</Route>
 					</Route>
 
