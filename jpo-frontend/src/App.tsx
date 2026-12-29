@@ -8,8 +8,12 @@ import { InscriptionPage } from "./pages/InscriptionPage";
 import { InfosPage } from "./pages/InfosPage";
 import { ProgrammePage } from "./pages/ProgrammePage";
 import { LoginPage } from "./pages/LoginPage";
+import Avis from "./pages/Avis";
+import { EspaceParticipant } from "./pages/EspaceParticipants";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
+import { AdminParticipants } from "./pages/AdminParticipants";
+import { AdminProgramme } from "./pages/AdminProgramme";
 import { AdminGestionContenuPage } from "./pages/AdminGestionContenuPage";
 
 function PlaceholderPage({ title }: { title: string }) {
@@ -46,18 +50,6 @@ export default function App() {
 							}
 						/>
 						<Route path="/infos" element={<InfosPage />} />
-						<Route
-							path="/avis"
-							element={
-								<PlaceholderPage title="Avis des visiteurs" />
-							}
-						/>
-						<Route
-							path="/infos"
-							element={
-								<PlaceholderPage title="Infos pratiques" />
-							}
-						/>
 						<Route path="/avis" element={<Avis />} />
 						<Route
 							path="/inscription"
@@ -72,8 +64,8 @@ export default function App() {
 							}
 						>
 							<Route
-    							path="/espaceParticipant"
-    							element={<EspaceParticipant />}
+								path="/espace"
+								element={<EspaceParticipant />}
 							/>
 						</Route>
 					</Route>
@@ -89,21 +81,15 @@ export default function App() {
 							/>
 							<Route
 								path="/jpo/admin/participants"
-								element={
-									<PlaceholderPage title="Gestion des participants" />
-								}
+								element={<AdminParticipants />}
 							/>
 							<Route
 								path="/jpo/admin/programme"
-								element={
-									<PlaceholderPage title="Gestion du programme" />
-								}
+								element={<AdminProgramme />}
 							/>
 							<Route
 								path="/jpo/admin/dashboard/gestion-contenu-formation"
-								element={
-									<PlaceholderPage title="Gestion des contenus" />
-								}
+								element={<AdminGestionContenuPage />}
 							/>
 							<Route
 								path="/jpo/admin/formulaire"
@@ -117,9 +103,6 @@ export default function App() {
 									<PlaceholderPage title="Statistiques" />
 								}
 							/>
-
-							{/* dashboard gestion contenu Admin */}
-                                                <Route path="/jpo/admin/dashboard/gestion-contenu-formation" element={<AdminGestionContenuPage />} />
 						</Route>
 					</Route>
 				</Routes>

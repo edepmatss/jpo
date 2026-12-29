@@ -39,7 +39,7 @@ function Avis() {
   const idEvenement = idEvenementParam ? Number(idEvenementParam) : null;
 
   const [chargement, setChargement] = useState(true);
-  const [erreur, setErreur] = useState("");
+  const [, setErreur] = useState("");
   const [formulaireData, setFormulaireData] =
     useState<FormulaireParticipantResponse | null>(null);
 
