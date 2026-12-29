@@ -5,9 +5,12 @@ import { AdminLayout } from "./layouts/AdminLayout";
 import { PublicLayout } from "./layouts/PublicLayout";
 import { HomePage } from "./pages/HomePage";
 import { InscriptionPage } from "./pages/InscriptionPage";
+import { InfosPage } from "./pages/InfosPage";
+import { ProgrammePage } from "./pages/ProgrammePage";
 import { LoginPage } from "./pages/LoginPage";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
+import { AdminGestionContenuPage } from "./pages/AdminGestionContenuPage";
 
 function PlaceholderPage({ title }: { title: string }) {
 	return (
@@ -35,16 +38,18 @@ export default function App() {
 								<PlaceholderPage title="Département & Formation MMI" />
 							}
 						/>
-						<Route
-							path="/programme"
-							element={
-								<PlaceholderPage title="Programme JPO (Conférences & Ateliers)" />
-							}
-						/>
+						<Route path="/programme" element={<ProgrammePage />} />
 						<Route
 							path="/visite-virtuelle"
 							element={
 								<PlaceholderPage title="Visite Virtuelle 3D (Unity)" />
+							}
+						/>
+						<Route path="/infos" element={<InfosPage />} />
+						<Route
+							path="/avis"
+							element={
+								<PlaceholderPage title="Avis des visiteurs" />
 							}
 						/>
 						<Route
@@ -53,12 +58,7 @@ export default function App() {
 								<PlaceholderPage title="Infos pratiques" />
 							}
 						/>
-						<Route
-							path="/avis"
-							element={
-								<PlaceholderPage title="Avis des visiteurs" />
-							}
-						/>
+						<Route path="/avis" element={<Avis />} />
 						<Route
 							path="/inscription"
 							element={<InscriptionPage />}
@@ -72,10 +72,8 @@ export default function App() {
 							}
 						>
 							<Route
-								path="/espace"
-								element={
-									<PlaceholderPage title="Mon Espace Participant" />
-								}
+    							path="/espaceParticipant"
+    							element={<EspaceParticipant />}
 							/>
 						</Route>
 					</Route>
@@ -119,6 +117,9 @@ export default function App() {
 									<PlaceholderPage title="Statistiques" />
 								}
 							/>
+
+							{/* dashboard gestion contenu Admin */}
+                                                <Route path="/jpo/admin/dashboard/gestion-contenu-formation" element={<AdminGestionContenuPage />} />
 						</Route>
 					</Route>
 				</Routes>
