@@ -45,7 +45,7 @@ export default function Formations({ onNext, onAdd }: { onNext: () => void, onAd
     const [formationASupprimer, setFormationASupprimer] = useState<Formation | null>(null);
     const [nbParcours, setNbParcours] = useState<Record<number, number>>({});
     const [nbEnseignements, setNbEnseignements] = useState<Record<number, number>>({});
-    const [parcours, setParcours] = useState<Parcours[]>([]);
+    const [, setParcours] = useState<Parcours[]>([]);
 
     // Récupération des formations
     async function recupFormations() {

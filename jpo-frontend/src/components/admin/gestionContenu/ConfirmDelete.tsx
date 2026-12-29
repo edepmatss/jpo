@@ -1,5 +1,5 @@
 import { X, Trash2, AlertTriangle } from "lucide-react";
-import { Surligne, Eclats, BarresBleues, Arc } from "../Decor";
+import { Surligne, BarresBleues, Arc } from "../Decor";
 
 export default function ConfirmDelete({
     intitule,
