@@ -1,10 +1,12 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { AdminLayout } from "./layouts/AdminLayout";
 import { PublicLayout } from "./layouts/PublicLayout";
 import { HomePage } from "./pages/HomePage";
 import { InscriptionPage } from "./pages/InscriptionPage";
 import { LoginPage } from "./pages/LoginPage";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
 
 function PlaceholderPage({ title }: { title: string }) {
@@ -76,20 +78,51 @@ export default function App() {
 								}
 							/>
 						</Route>
-
-						{/* dashboard Admin */}
-						<Route element={<ProtectedRoute allowedRole="ADMIN" />}>
-							<Route
-								path="/jpo/admin/dashboard"
-								element={
-									<PlaceholderPage title="Dashboard Administrateur" />
-								}
-							/>
-						</Route>
 					</Route>
 
 					{/* connexion Admin */}
 					<Route path="/jpo/admin" element={<AdminLoginPage />} />
+
+					{/* espace Admin : plein écran, sans navbar ni footer du site */}
+					<Route element={<ProtectedRoute allowedRole="ADMIN" />}>
+						<Route element={<AdminLayout />}>
+							<Route
+								path="/jpo/admin/dashboard"
+								element={<AdminDashboardPage />}
+							/>
+							{/* pages en attente : FRO-10, FRO-11, FRO-12, FRO-13, FRO-14 */}
+							<Route
+								path="/jpo/admin/participants"
+								element={
+									<PlaceholderPage title="Gestion des participants" />
+								}
+							/>
+							<Route
+								path="/jpo/admin/programme"
+								element={
+									<PlaceholderPage title="Gestion du programme" />
+								}
+							/>
+							<Route
+								path="/jpo/admin/dashboard/gestion-contenu-formation"
+								element={
+									<PlaceholderPage title="Gestion des contenus" />
+								}
+							/>
+							<Route
+								path="/jpo/admin/formulaire"
+								element={
+									<PlaceholderPage title="Formulaire & avis" />
+								}
+							/>
+							<Route
+								path="/jpo/admin/statistiques"
+								element={
+									<PlaceholderPage title="Statistiques" />
+								}
+							/>
+						</Route>
+					</Route>
 				</Routes>
 			</BrowserRouter>
 		</AuthProvider>
