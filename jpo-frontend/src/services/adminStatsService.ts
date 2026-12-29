@@ -1,4 +1,3 @@
-// statistiques du tableau de bord admin (il faut être connecté en ADMIN)
 import { apiFetch } from "./api";
 
 export interface CreneauStats {
@@ -6,7 +5,7 @@ export interface CreneauStats {
 	titreEvenement: string;
 	heureDebut: string;
 	heureFin: string;
-	capaciteMax: number | null; // null = places illimitées
+	capaciteMax: number | null;
 	placesPrises: number;
 	tauxRemplissagePourcent: number | null;
 }

@@ -1,4 +1,3 @@
-// tableau de bord admin (/jpo/admin/dashboard) : les chiffres clés de la JPO
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -86,7 +85,6 @@ function LigneCreneau({ creneau }: { creneau: CreneauStats }) {
 		<li className="grid items-center gap-x-6 gap-y-2 py-3.5 sm:grid-cols-[1fr_8rem_7rem]">
 			<div className="text-sm">
 				<p className="font-semibold">{creneau.titreEvenement}</p>
-				{/* "10:00:00" -> "10:00" */}
 				<p className="text-uge-ink/65">
 					{creneau.heureDebut.slice(0, 5)} – {creneau.heureFin.slice(0, 5)}
 				</p>

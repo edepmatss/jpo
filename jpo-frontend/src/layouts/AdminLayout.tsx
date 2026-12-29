@@ -1,4 +1,3 @@
-// layout de l'espace admin : menu à gauche, sans la navbar ni le footer du site
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { LazyMotion, domAnimation } from "framer-motion";
@@ -30,16 +29,14 @@ const STYLE_LIEN = "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text
 export function AdminLayout() {
 	const { user, logout } = useAuth();
 	const { pathname } = useLocation();
-	const [menuOuvert, setMenuOuvert] = useState(false); // utile seulement sur mobile
+	const [menuOuvert, setMenuOuvert] = useState(false);
 
-	// à chaque changement de page : on ferme le menu et on remonte en haut
 	useEffect(() => {
 		setMenuOuvert(false);
 		window.scrollTo(0, 0);
 	}, [pathname]);
 
 	return (
-		// LazyMotion : nécessaire aux animations utilisées dans les pages
 		<LazyMotion features={domAnimation} strict>
 			<div className="min-h-screen bg-uge-mist lg:flex">
 				<header className="flex items-center justify-between bg-white px-5 py-3 lg:hidden">
@@ -84,7 +81,6 @@ export function AdminLayout() {
 							<ExternalLink className="h-5 w-5" aria-hidden="true" />
 							Voir le site
 						</Link>
-						{/* une fois déconnecté, ProtectedRoute renvoie vers la page de connexion */}
 						<button type="button" onClick={logout} className={`${STYLE_LIEN} hover:bg-uge-mist`}>
 							<LogOut className="h-5 w-5" aria-hidden="true" />
 							Déconnexion

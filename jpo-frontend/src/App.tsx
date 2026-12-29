@@ -83,14 +83,12 @@ export default function App() {
 					{/* connexion Admin */}
 					<Route path="/jpo/admin" element={<AdminLoginPage />} />
 
-					{/* espace Admin : plein écran, sans navbar ni footer du site */}
 					<Route element={<ProtectedRoute allowedRole="ADMIN" />}>
 						<Route element={<AdminLayout />}>
 							<Route
 								path="/jpo/admin/dashboard"
 								element={<AdminDashboardPage />}
 							/>
-							{/* pages en attente : FRO-10, FRO-11, FRO-12, FRO-13, FRO-14 */}
 							<Route
 								path="/jpo/admin/participants"
 								element={
