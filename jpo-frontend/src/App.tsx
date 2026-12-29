@@ -1,12 +1,14 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { AdminLayout } from "./layouts/AdminLayout";
 import { PublicLayout } from "./layouts/PublicLayout";
 import { HomePage } from "./pages/HomePage";
 import { InscriptionPage } from "./pages/InscriptionPage";
 import { InfosPage } from "./pages/InfosPage";
 import { ProgrammePage } from "./pages/ProgrammePage";
 import { LoginPage } from "./pages/LoginPage";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { AdminLoginPage } from "./pages/AdminLoginPage";
 import { AdminGestionContenuPage } from "./pages/AdminGestionContenuPage";
 
@@ -74,13 +76,45 @@ export default function App() {
     							element={<EspaceParticipant />}
 							/>
 						</Route>
+					</Route>
 
-						{/* dashboard Admin */}
-						<Route element={<ProtectedRoute allowedRole="ADMIN" />}>
+					{/* connexion Admin */}
+					<Route path="/jpo/admin" element={<AdminLoginPage />} />
+
+					<Route element={<ProtectedRoute allowedRole="ADMIN" />}>
+						<Route element={<AdminLayout />}>
 							<Route
 								path="/jpo/admin/dashboard"
+								element={<AdminDashboardPage />}
+							/>
+							<Route
+								path="/jpo/admin/participants"
 								element={
-									<PlaceholderPage title="Dashboard Administrateur" />
+									<PlaceholderPage title="Gestion des participants" />
+								}
+							/>
+							<Route
+								path="/jpo/admin/programme"
+								element={
+									<PlaceholderPage title="Gestion du programme" />
+								}
+							/>
+							<Route
+								path="/jpo/admin/dashboard/gestion-contenu-formation"
+								element={
+									<PlaceholderPage title="Gestion des contenus" />
+								}
+							/>
+							<Route
+								path="/jpo/admin/formulaire"
+								element={
+									<PlaceholderPage title="Formulaire & avis" />
+								}
+							/>
+							<Route
+								path="/jpo/admin/statistiques"
+								element={
+									<PlaceholderPage title="Statistiques" />
 								}
 							/>
 
@@ -88,9 +122,6 @@ export default function App() {
                                                 <Route path="/jpo/admin/dashboard/gestion-contenu-formation" element={<AdminGestionContenuPage />} />
 						</Route>
 					</Route>
-
-					{/* connexion Admin */}
-					<Route path="/jpo/admin" element={<AdminLoginPage />} />
 				</Routes>
 			</BrowserRouter>
 		</AuthProvider>

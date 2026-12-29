@@ -3,9 +3,11 @@ import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
 import { useSmoothScroll } from "../hooks/useSmoothScroll";
+import { useSuiviVisite } from "../hooks/useSuiviVisite";
 
 export function PublicLayout() {
 	useSmoothScroll();
+	useSuiviVisite();
 
 	return (
 		<LazyMotion features={domAnimation} strict>
